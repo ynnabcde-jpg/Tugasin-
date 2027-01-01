@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bell, Download, LogOut, Menu, Moon, Search, Sun, WifiOff } from 'lucide-react';
+import { Bell, Download, LogOut, Menu, Search, WifiOff } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { ToastContainer } from '@/components/ui/ToastContainer';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -25,17 +25,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const setSearchOpen = useUIStore((s) => s.setSearchOpen);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
-  const settings = useDataStore((s) => s.settings);
-  const updateSettings = useDataStore((s) => s.updateSettings);
   const unreadNotifs = useDataStore((s) => s.notifications.filter((n) => !n.read).length);
   const resetMemoryState = useDataStore((s) => s.resetMemoryState);
   const online = useNetworkStatus();
   const { canInstall, promptInstall } = usePWAInstall();
 
-  const toggleTheme = () => {
-    const next = settings.theme === 'dark' ? 'light' : 'dark';
-    void updateSettings({ theme: next });
-  };
 
   const handleLogout = async () => {
     await logout();
@@ -211,14 +205,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               className="sm:hidden rounded-xl p-2 hover:bg-[#EFF4FF] dark:hover:bg-[#273054]"
             >
               <Search className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Ubah tema"
-              className="rounded-xl p-2 hover:bg-[#EFF4FF] dark:hover:bg-[#273054] transition"
-            >
-              {settings.theme === 'dark' ? <Sun className="h-4 w-4 text-[#FCCE8E]" /> : <Moon className="h-4 w-4 text-[#4A537E]" />}
             </button>
             <button
               type="button"

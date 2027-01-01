@@ -5,7 +5,7 @@ import { useUIStore } from '@/stores/useUIStore';
 import { useFestiveStore, festiveActions } from '@/features/festive/useFestiveStore';
 import { FestiveSettingsPanel } from '@/features/festive/FestiveSettingsPanel';
 import type { FestiveModeSelection } from '@/features/festive/types';
-import type { AccentTheme, FontSizeOption, MotionIntensity } from '@/types/models';
+import type { FontSizeOption, MotionIntensity } from '@/types/models';
 import { Button } from '@/components/ui/Button';
 import { Input, Select } from '@/components/ui/Input';
 import { downloadTextFile, exportCalendarToIcs, exportTasksToCsv, validateBackupPayload } from '@/database/syncEngine';
@@ -143,7 +143,7 @@ export const SettingsPage: React.FC = () => {
       {/* Tampilan & Tema */}
       <div className="card-glass rounded-3xl p-5 space-y-3">
         <h2 className="font-display text-base font-extrabold">Tampilan</h2>
-        <div className="grid sm:grid-cols-3 gap-3">
+        <div className="grid sm:grid-cols-2 gap-3">
           <Select
             label="Mode Tema"
             value={festive.settings.mode}
@@ -178,12 +178,6 @@ export const SettingsPage: React.FC = () => {
                 {opt.label}
               </option>
             ))}
-          </Select>
-          <Select label="Warna Aksen" value={settings.accentColor} onChange={(e) => void updateSettings({ accentColor: e.target.value as AccentTheme })}>
-            <option value="blue">Sky Blue</option>
-            <option value="lavender">Lavender</option>
-            <option value="peach">Warm Peach</option>
-            <option value="mint">Soft Mint</option>
           </Select>
           <Select label="Ukuran Teks" value={settings.fontSize} onChange={(e) => void updateSettings({ fontSize: e.target.value as FontSizeOption })}>
             <option value="small">Kecil</option>

@@ -121,8 +121,6 @@ export const useUIStore = create<UIState>((set, get) => ({
   applyAppearanceAndMotion: (cfg) => {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
-    const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
-    const isDark = cfg.theme === 'dark' || (cfg.theme === 'system' && prefersDark);
     root.classList.remove('dark');
     root.setAttribute('data-accent', cfg.accentColor);
     root.setAttribute('data-font-size', cfg.fontSize);
