@@ -2,7 +2,8 @@ import { create } from 'zustand';
 import type { UserProfile } from '@/types/models';
 import { dbClearAllUserData, dbGet, dbPut } from '@/database/db';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
-import { clearNativeWidgetData } from '@/services/nativeBridge';
+import { clearNativeWidgetData, isAndroidNative } from '@/services/nativeBridge';
+import { signInWithNativeGoogle } from '@/services/nativeGoogleAuth';
 
 export type AuthStatus = 'checking' | 'unauthenticated' | 'authenticated' | 'guest';
 
@@ -222,6 +223,20 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const supabase = getSupabaseClient();
     if (!supabase) {
       return { ok: false, error: 'Google Login membutuhkan konfigurasi Supabase Auth & Google OAuth.' };
+    }
+    if (isAndroidNative()) {
+      try {
+        const { idToken } = await signInWithNativeGoogle();
+        const { error } = await supabase.auth.signInWithIdToken({
+          provider: 'google',
+          token: idToken,
+        });
+        if (error) return { ok: false, error: error.message };
+        return { ok: true };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Login Google gagal.';
+        return { ok: false, error: msg };
+      }
     }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',

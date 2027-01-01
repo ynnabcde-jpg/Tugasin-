@@ -51,6 +51,7 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL || '' }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY || '' }}
           VITE_WEB_PUSH_PUBLIC_KEY: ${{ secrets.VITE_WEB_PUSH_PUBLIC_KEY || vars.VITE_WEB_PUSH_PUBLIC_KEY || '' }}
+          VITE_GOOGLE_WEB_CLIENT_ID: ${{ secrets.VITE_GOOGLE_WEB_CLIENT_ID || vars.VITE_GOOGLE_WEB_CLIENT_ID || '' }}
         run: npx vite build --base=/ --outDir=dist
 
       - name: Sync web assets & Capacitor config to Android project
@@ -133,6 +134,48 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+
+      - name: Decode persistent keystore (if configured)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'tugasin123' }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'tugasin' }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || 'tugasin123' }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > android/app/tugasin-upload.jks
+            keytool -list -v -keystore android/app/tugasin-upload.jks -alias "$ANDROID_KEY_ALIAS" -storepass "$ANDROID_KEYSTORE_PASSWORD" | grep -E "Alias name:|SHA1:"
+            node -e '
+            const fs = require("fs"), p = "android/app/build.gradle.kts";
+            let s = fs.readFileSync(p, "utf8");
+            if (!s.includes("tugasinUpload")) {
+              const a = "    buildFeatures {";
+              if (!s.includes(a)) throw new Error("buildFeatures tidak ditemukan");
+              const b = [
+                "    signingConfigs {",
+                "        create(\"tugasinUpload\") {",
+                "            storeFile = file(\"tugasin-upload.jks\")",
+                "            storePassword = System.getenv(\"ANDROID_KEYSTORE_PASSWORD\") ?: \"tugasin123\"",
+                "            keyAlias = System.getenv(\"ANDROID_KEY_ALIAS\") ?: \"tugasin\"",
+                "            keyPassword = System.getenv(\"ANDROID_KEY_PASSWORD\") ?: \"tugasin123\"",
+                "        }",
+                "    }",
+                "",
+                "    buildTypes {",
+                "        getByName(\"debug\") {",
+                "            signingConfig = signingConfigs.getByName(\"tugasinUpload\")",
+                "        }",
+                "    }",
+                "",
+                "",
+              ].join("\n");
+              fs.writeFileSync(p, s.replace(a, b + a));
+              console.log("Kotlin DSL signingConfig aktif.");
+            }
+            '
+          else
+            echo "ANDROID_KEYSTORE_BASE64 belum diset, pakai debug keystore bawaan."
+          fi
 
       - name: Build Android APK (Debug)
         working-directory: android
