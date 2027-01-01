@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TUGASIN! — Mode Offline</title>
+  <style>
+    body {
+      margin: 0; font-family: 'Nunito', system-ui, sans-serif;
+      background: linear-gradient(160deg, #E2F4FC, #F1E8FA 55%, #FFEDE6);
+      color: #3B3447; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .card {
+      background: #FFFDF8; border: 3px solid #3B344718;
+      border-radius: 28px; padding: 32px; max-width: 400px; text-align: center;
+      box-shadow: 0 8px 0 rgba(59,52,71,0.08);
+    }
+    h1 { margin: 12px 0 8px; font-size: 1.6rem; }
+    p { color: #6E667D; line-height: 1.5; margin-bottom: 20px; }
+    button {
+      background: #7EC8E3; color: #243844; border: none; border-radius: 999px;
+      padding: 12px 24px; font-weight: 800; font-size: 1rem; cursor: pointer;
+      box-shadow: 0 4px 0 #4A9FC2;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div style="font-size: 3rem;">☁️</div>
+    <h1>Lagi Offline, Tenang!</h1>
+    <p>Semua tugas, catatan, dan streak kamu tersimpan aman di perangkat (IndexedDB). Sambungkan internet lagi untuk sinkronisasi cloud & asisten AI.</p>
+    <button onclick="location.reload()">Coba Muat Ulang</button>
+  </div>
+</body>
+</html>

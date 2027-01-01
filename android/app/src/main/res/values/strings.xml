@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TUGASIN!</string>
+    <string name="widget_tasks_title">TUGASIN! — Tugas Hari Ini</string>
+    <string name="widget_streak_title">TUGASIN! — Streak &amp; XP</string>
+    <string name="widget_pomodoro_title">TUGASIN! — Fokus Cepat</string>
+</resources>

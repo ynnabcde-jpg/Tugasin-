@@ -1,0 +1,44 @@
+{
+  "name": "tugasin-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TUGASIN! — Ekosistem Produktivitas Akademik & Pembelajaran Gamifikasi Offline-First (Web, PWA & Android Capacitor + Jetpack Glance)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 4173",
+    "lint": "tsc --noEmit",
+    "server:dev": "node --loader tsx server/index.ts",
+    "cap:init": "cap init \"TUGASIN!\" id.tugasin.app --web-dir dist",
+    "cap:add:android": "cap add android",
+    "cap:sync": "npm run build && cap sync android",
+    "cap:open:android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/local-notifications": "^6.1.0",
+    "@capacitor/preferences": "^6.0.2",
+    "@capacitor/status-bar": "^6.0.2",
+    "@supabase/supabase-js": "^2.47.10",
+    "idb": "^8.0.1",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.14",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.16",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}
