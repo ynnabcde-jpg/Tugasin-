@@ -22,10 +22,13 @@ if (capAndroidDir.exists()) {
 }
 
 val capAppDir = file("../node_modules/@capacitor/app/android")
-val capAppDir = file("../node_modules/@capacitor/local-notifications/android")
 if (capAppDir.exists()) {
     include(":capacitor-app")
-    include(":capacitor-local-notifications")
     project(":capacitor-app").projectDir = capAppDir
-    project(":capacitor-local-notifications").projectDir = capAppDir
+}
+
+val capLocalNotifDir = file("../node_modules/@capacitor/local-notifications/android")
+if (capLocalNotifDir.exists()) {
+    include(":capacitor-local-notifications")
+    project(":capacitor-local-notifications").projectDir = capLocalNotifDir
 }
