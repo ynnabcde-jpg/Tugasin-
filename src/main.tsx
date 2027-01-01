@@ -5,6 +5,8 @@ import { ErrorBoundary } from './app/ErrorBoundary';
 import './styles/index.css';
 import './styles/motion.css';
 import './features/festive/festive.css';
+import './features/festive/festive-global.css';
+import './features/festive/globalThemeBridge';
 import './features/festive/festive-global-accent.css';
 import { initGlobalAccentSync } from './features/festive/globalAccentSync';
 initGlobalAccentSync();

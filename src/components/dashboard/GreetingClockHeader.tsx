@@ -664,11 +664,11 @@ export const GreetingClockHeader: React.FC<GreetingClockHeaderProps> = ({
       <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[22px]">
         <div
           className="absolute -left-10 -top-12 h-32 w-32 rounded-full blur-2xl"
-          style={{ background: phase.glowA }}
+          style={{ background: 'var(--tg-accent-glow-a, ' + phase.glowA + ')' }}
         />
         <div
           className="absolute -bottom-12 -right-8 h-32 w-32 rounded-full blur-2xl"
-          style={{ background: phase.glowB }}
+          style={{ background: 'var(--tg-accent-glow-b, ' + phase.glowB + ')' }}
         />
       </div>
 
