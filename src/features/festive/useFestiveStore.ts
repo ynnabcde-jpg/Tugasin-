@@ -153,6 +153,13 @@ export const festiveActions = {
   },
 
   setAutoEnabled(enabled: boolean): void {
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    if (/\/(login|register|masuk|daftar|auth)(\/|$)/i.test(window.location.pathname)) return;
+    const hasAppChrome = Boolean(document.querySelector('header, nav, aside'));
+    if (!hasAppChrome && document.querySelector('input[type="password"]')) return;
+    const bodyTxt = document.body?.textContent || '';
+    if (bodyTxt.includes('Coba Mode Tamu') && (bodyTxt.includes('Masuk ke TUGASIN!') || bodyTxt.includes('Daftar Akun'))) return;
+  }
     settingsState = {
       ...settingsState,
       autoEnabled: enabled,
@@ -308,7 +315,7 @@ export const festiveActions = {
     if (def.badge) this.unlockBadge(def.badge.id, `${ev.id}:${ev.year}`);
     settingsState = { ...settingsState, lastNotifiedEventKey: notifyKey };
     saveFestiveSettings(settingsState);
-    this.showToast(ev.name, ev.greeting, ev.themeId);
+    void ev; /* auto-toast dinonaktifkan: toast hanya muncul saat pengguna memilih tema */
   },
 };
 

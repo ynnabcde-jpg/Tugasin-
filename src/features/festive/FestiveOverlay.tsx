@@ -1022,6 +1022,13 @@ export const FestiveGreetingModal: React.FC = () => {
 export const FestiveToast: React.FC = () => {
   const { ui } = useFestiveStore();
   if (!ui.toastMessage) return null;
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    if (/\/(login|register|masuk|daftar|auth)(\/|$)/i.test(window.location.pathname)) return null;
+    const hasAppChrome = Boolean(document.querySelector('header, nav, aside'));
+    if (!hasAppChrome && document.querySelector('input[type="password"]')) return null;
+    const bodyTxt = document.body?.textContent || '';
+    if (bodyTxt.includes('Coba Mode Tamu') && (bodyTxt.includes('Masuk ke TUGASIN!') || bodyTxt.includes('Daftar Akun'))) return null;
+  }
   return (
     <div className="festive-toast" role="status" aria-live="polite">
       <FestiveThemeIllustration themeId={ui.toastMessage.themeId} size={32} />
