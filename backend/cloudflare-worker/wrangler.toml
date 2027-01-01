@@ -1,5 +1,0 @@
-name = "tugasin-ai-proxy"
-main = "worker.js"
-compatibility_date = "2026-01-01"
-[vars]
-BANGUNWEB_BASE_URL = "https://router.bangunweb.com/v1"
