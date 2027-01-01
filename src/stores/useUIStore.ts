@@ -123,7 +123,7 @@ export const useUIStore = create<UIState>((set, get) => ({
     const root = document.documentElement;
     const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
     const isDark = cfg.theme === 'dark' || (cfg.theme === 'system' && prefersDark);
-    root.classList.toggle('dark', isDark);
+    root.classList.remove('dark');
     root.setAttribute('data-accent', cfg.accentColor);
     root.setAttribute('data-font-size', cfg.fontSize);
     root.setAttribute('data-reduced-motion', String(!cfg.motionEnabled || cfg.reducedMotion));

@@ -1,8 +1,6 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  Bell, Download, LogOut, Menu, Moon, Search, Sun, WifiOff, X,
-} from 'lucide-react';
+import { Bell, Download, LogOut, Menu, Moon, Search, Sun, WifiOff } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { ToastContainer } from '@/components/ui/ToastContainer';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';

@@ -151,7 +151,7 @@ export const FestiveRoot: React.FC = () => {
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 4 }}>
-                      <FestiveThemeIllustration themeId={t.id} size={28} />
+                      <FestiveThemeIllustration themeId={t.id === 'auto' ? 'default' : t.id} size={28} />
                     </div>
                     <div style={{ fontSize: 11.5, fontWeight: 700, lineHeight: 1.2 }}>{t.shortName}</div>
                   </button>

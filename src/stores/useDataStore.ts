@@ -436,7 +436,7 @@ export const useDataStore = create<DataState>((set, get) => ({
       pomodoroState: pomodoro?.state ?? 'idle',
       pomodoroEndTimeMs: pomodoro?.endTimeMs ?? null,
       pomodoroRemainingSeconds: pomodoro?.remainingSec ?? s.settings.pomodoroFocusMinutes * 60,
-      theme: s.settings.theme,
+      theme: s.settings.theme === 'dark' || s.settings.theme === 'system' ? s.settings.theme : 'light',
       accentColor: s.settings.accentColor,
     });
   },

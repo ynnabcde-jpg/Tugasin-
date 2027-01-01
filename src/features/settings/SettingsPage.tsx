@@ -2,7 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Download, RefreshCw, Settings, Trash2, Upload, Smartphone } from 'lucide-react';
 import { useDataStore } from '@/stores/useDataStore';
 import { useUIStore } from '@/stores/useUIStore';
-import type { AccentTheme, FontSizeOption, MotionIntensity, ThemeMode } from '@/types/models';
+import { useFestiveStore, festiveActions } from '@/features/festive/useFestiveStore';
+import { FestiveSettingsPanel } from '@/features/festive/FestiveSettingsPanel';
+import type { FestiveModeSelection } from '@/features/festive/types';
+import type { AccentTheme, FontSizeOption, MotionIntensity } from '@/types/models';
 import { Button } from '@/components/ui/Button';
 import { Input, Select } from '@/components/ui/Input';
 import { downloadTextFile, exportCalendarToIcs, exportTasksToCsv, validateBackupPayload } from '@/database/syncEngine';
@@ -27,9 +30,30 @@ function checkInstalledAppContext(): boolean {
   return false;
 }
 
+const THEME_MODE_OPTIONS: Array<{ id: FestiveModeSelection; label: string }> = [
+  { id: 'default', label: 'Tema Default' },
+  { id: 'auto', label: 'Otomatis (Sesuai Kalender Event)' },
+  { id: 'new-year', label: 'Tahun Baru' },
+  { id: 'chinese-new-year', label: 'Tahun Baru Imlek' },
+  { id: 'ramadan', label: 'Ramadan Kareem' },
+  { id: 'eid-al-fitr', label: 'Idulfitri / Lebaran' },
+  { id: 'nyepi', label: 'Hari Raya Nyepi' },
+  { id: 'vesak', label: 'Hari Raya Waisak' },
+  { id: 'independence-day', label: 'Kemerdekaan RI' },
+  { id: 'halloween', label: 'Halloween Kawaii' },
+  { id: 'christmas', label: 'Hari Natal' },
+  { id: 'valentine', label: 'Valentine' },
+  { id: 'teacher-day', label: 'Hari Guru Nasional' },
+  { id: 'kartini-day', label: 'Hari Kartini' },
+  { id: 'earth-nature', label: 'Alam & Hari Bumi' },
+  { id: 'education-spirit', label: 'Semangat Sekolah' },
+  { id: 'holiday-sparkle', label: 'Festival & Liburan' },
+];
+
 export const SettingsPage: React.FC = () => {
   const settings = useDataStore((s) => s.settings);
   const updateSettings = useDataStore((s) => s.updateSettings);
+  const festive = useFestiveStore();
   const tasks = useDataStore((s) => s.tasks);
   const subjects = useDataStore((s) => s.subjects);
   const calendarEvents = useDataStore((s) => s.calendarEvents);
@@ -120,10 +144,40 @@ export const SettingsPage: React.FC = () => {
       <div className="card-glass rounded-3xl p-5 space-y-3">
         <h2 className="font-display text-base font-extrabold">Tampilan</h2>
         <div className="grid sm:grid-cols-3 gap-3">
-          <Select label="Mode Tema" value={settings.theme} onChange={(e) => void updateSettings({ theme: e.target.value as ThemeMode })}>
-            <option value="light">Terang</option>
-            <option value="dark">Gelap</option>
-            <option value="system">Ikuti Sistem</option>
+          <Select
+            label="Mode Tema"
+            value={festive.settings.mode}
+            onChange={(e) => {
+              const nextMode = e.target.value as FestiveModeSelection;
+              festiveActions.setMode(nextMode);
+              try {
+                const raw = localStorage.getItem('tugasin_festive_settings_v1');
+                const prev = raw ? JSON.parse(raw) : {};
+                localStorage.setItem(
+                  'tugasin_festive_settings_v1',
+                  JSON.stringify({
+                    ...prev,
+                    mode: nextMode,
+                    autoEnabled: nextMode === 'auto',
+                  }),
+                );
+                if (nextMode !== 'auto') {
+                  localStorage.setItem('tugasin_festive_last_theme_v1', nextMode);
+                  document.documentElement.classList.remove('dark');
+                  document.documentElement.setAttribute('data-theme', 'light');
+                  document.documentElement.setAttribute('data-festive-theme', nextMode);
+                }
+              } catch {
+                // Abaikan jika localStorage dibatasi browser
+              }
+              void updateSettings({ theme: nextMode });
+            }}
+          >
+            {THEME_MODE_OPTIONS.map((opt) => (
+              <option key={opt.id} value={opt.id}>
+                {opt.label}
+              </option>
+            ))}
           </Select>
           <Select label="Warna Aksen" value={settings.accentColor} onChange={(e) => void updateSettings({ accentColor: e.target.value as AccentTheme })}>
             <option value="blue">Sky Blue</option>
@@ -138,6 +192,9 @@ export const SettingsPage: React.FC = () => {
           </Select>
         </div>
       </div>
+
+      {/* Panel Tema Musiman & Kalender Event */}
+      <FestiveSettingsPanel />
 
       {/* Motion & Animasi */}
       <div className="card-glass rounded-3xl p-5 space-y-3">
