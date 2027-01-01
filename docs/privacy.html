@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kebijakan Privasi — TUGASIN!</title>
+  <style>
+    :root { --bg1:#eef6ff; --bg2:#f3eeff; --card:#fff; --txt:#1e293b; --muted:#475569; --accent:#3b82f6; --border:#dbeafe; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      color:var(--txt); background:linear-gradient(160deg,var(--bg1),var(--bg2));
+      line-height:1.65; padding:20px 14px 48px;
+    }
+    .wrap { max-width:780px; margin:0 auto; }
+    .card {
+      background:var(--card); border:1px solid var(--border); border-radius:20px;
+      padding:28px 24px; box-shadow:0 10px 30px rgba(59,130,246,.08);
+    }
+    .brand { display:inline-block; font-weight:800; font-size:20px; color:#0f172a; text-decoration:none; }
+    .brand span { color:var(--accent); }
+    h1 { font-size:24px; margin:14px 0 4px; color:#0f172a; }
+    .meta { font-size:13px; color:var(--muted); margin:0 0 20px; }
+    h2 { font-size:17px; margin:22px 0 8px; color:#0f172a; border-left:4px solid var(--accent); padding-left:10px; }
+    p, li { font-size:14.5px; color:#334155; }
+    ul { margin:8px 0 12px; padding-left:20px; }
+    li { margin-bottom:6px; }
+    a { color:var(--accent); }
+    .nav { margin-top:24px; padding-top:16px; border-top:1px solid var(--border); display:flex; gap:14px; flex-wrap:wrap; font-size:14px; }
+    .btn {
+      display:inline-block; padding:8px 14px; border-radius:10px; background:#eff6ff;
+      color:#1d4ed8; text-decoration:none; font-weight:600; border:1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card">
+      <a class="brand" href="./">TUGASIN<span>!</span></a>
+      <h1>Kebijakan Privasi (Privacy Policy)</h1>
+      <p class="meta">Berlaku sejak: 1 Januari 2027 &bull; Aplikasi: TUGASIN! (Web PWA &amp; Android <code>com.tugasin.app</code>)</p>
+
+      <p>Kebijakan Privasi ini menjelaskan bagaimana <strong>TUGASIN!</strong> ("kami"), yang dikelola oleh Rizky Erdian, mengumpulkan, menggunakan, menyimpan, dan melindungi informasi Anda saat menggunakan aplikasi web di <a href="https://ynnabcde-jpg.github.io/Tugasin-/">https://ynnabcde-jpg.github.io/Tugasin-/</a> maupun aplikasi Android TUGASIN!.</p>
+
+      <h2>1. Data yang Kami Kumpulkan</h2>
+      <ul>
+        <li><strong>Data Akun &amp; Autentikasi Google (OAuth):</strong> Jika Anda masuk menggunakan Google Sign-In, kami meminta scope dasar <code>openid</code>, <code>email</code>, dan <code>profile</code> untuk memperoleh nama, alamat email, dan foto profil Anda. Anda juga dapat mendaftar memakai email dan kata sandi melalui Supabase Auth.</li>
+        <li><strong>Data Produktivitas Belajar:</strong> Tugas, mata pelajaran, jadwal belajar, sesi Pomodoro, catatan, materi, flashcard, kuis, dan progres streak/XP yang Anda buat di dalam aplikasi.</li>
+        <li><strong>Mode Tamu (Lokal):</strong> Jika Anda memakai Mode Tamu tanpa login, seluruh data disimpan secara lokal di perangkat Anda (IndexedDB/penyimpanan lokal) dan tidak dikirim ke server cloud akun.</li>
+        <li><strong>Interaksi Tugasin AI Assistant:</strong> Teks atau pertanyaan yang Anda kirim ke fitur Asisten AI diteruskan melalui server proxy Cloudflare Worker (<code>tugasin.y4nnluweh.workers.dev</code>) ke layanan penyedia model AI untuk menghasilkan jawaban. Kunci API AI tidak disimpan di perangkat pengguna.</li>
+      </ul>
+
+      <h2>2. Penggunaan Data &amp; Google API Limited Use</h2>
+      <p>Informasi yang diperoleh dari akun Google digunakan <strong>semata-mata</strong> untuk autentikasi masuk ke TUGASIN!, menampilkan identitas profil pengguna, dan menyinkronkan data belajar milik Anda sendiri.</p>
+      <ul>
+        <li>Kami <strong>tidak menjual</strong>, menyewakan, atau memperdagangkan data pribadi maupun data pengguna Google kepada pihak ketiga.</li>
+        <li>Kami <strong>tidak menggunakan</strong> data pengguna Google untuk iklan tertarget, pelacakan lintas aplikasi, ataupun melatih model kecerdasan buatan (AI).</li>
+      </ul>
+
+      <h2>3. Penyimpanan &amp; Keamanan Data</h2>
+      <p>Data cloud disinkronkan melalui koneksi terenkripsi HTTPS ke <strong>Supabase</strong> (<code>qezlmrchhbzmcinxqqki.supabase.co</code>) dengan isolasi akses akun. Data juga disimpan sementara secara lokal di perangkat agar aplikasi tetap bisa dibuka secara offline dan mendukung widget layar utama Android.</p>
+
+      <h2>4. Hak Pengguna &amp; Penghapusan Data</h2>
+      <ul>
+        <li>Anda dapat mengekspor data belajar kapan saja melalui menu <strong>Pengaturan &rarr; Data, Backup &amp; Ekspor</strong> (JSON, CSV, atau ICS).</li>
+        <li>Anda dapat menghapus seluruh data lokal langsung dari aplikasi melalui tombol <strong>Reset Semua Data Lokal</strong> atau dengan menghapus data aplikasi di perangkat.</li>
+        <li>Untuk meminta penghapusan akun cloud beserta seluruh data terkait di Supabase, kirim email ke <a href="mailto:rizkyerdian54@gmail.com">rizkyerdian54@gmail.com</a> dengan subjek <em>"Hapus Akun TUGASIN!"</em> dari alamat email terdaftar.</li>
+      </ul>
+
+      <h2>5. Layanan Pihak Ketiga</h2>
+      <p>TUGASIN! menggunakan layanan infrastruktur tepercaya berikut: <strong>Google Identity / OAuth</strong> (login akun), <strong>Supabase</strong> (autentikasi &amp; basis data cloud), <strong>GitHub Pages</strong> (hosting web statis), serta <strong>Cloudflare Workers</strong> (proxy Asisten AI).</p>
+
+      <h2>6. Perubahan Kebijakan &amp; Kontak</h2>
+      <p>Kebijakan ini dapat diperbarui sewaktu-waktu menyesuaikan perkembangan fitur aplikasi. Tanggal pembaruan akan ditampilkan di bagian atas halaman ini. Jika ada pertanyaan mengenai privasi data, hubungi kami di <a href="mailto:rizkyerdian54@gmail.com">rizkyerdian54@gmail.com</a>.</p>
+
+      <div class="nav">
+        <a class="btn" href="./">&larr; Kembali ke TUGASIN!</a>
+        <a class="btn" href="./terms.html">Ketentuan Layanan &rarr;</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
