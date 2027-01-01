@@ -43,6 +43,74 @@ export const AIAssistantPage: React.FC = () => {
   const aiStatus = getAIStatus(settings.aiProxyUrl);
   const activeMessages = activeConvId ? (messagesByConv[activeConvId] ?? []) : [];
 
+  const chatContainerRef = useRef<HTMLDivElement | null>(null);
+  const shouldAutoScrollRef = useRef(true);
+  const autoScrollIgnoreUntilRef = useRef(0);
+  const didInitialScrollRef = useRef(false);
+  const prevMessageCountRef = useRef(activeMessages.length);
+  const prevGeneratingRef = useRef(generating);
+  const lastMessageKey = activeMessages.length > 0 ? String(activeMessages[activeMessages.length - 1].id ?? '') : '';
+  const prevLastMessageKeyRef = useRef(lastMessageKey);
+
+  const scrollChatToBottom = (behavior: ScrollBehavior = 'smooth') => {
+    const el = chatContainerRef.current;
+    if (!el) return;
+    const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+    if (distance <= 2) return;
+    autoScrollIgnoreUntilRef.current = Date.now() + (behavior === 'smooth' ? 450 : 60);
+    el.scrollTo({ top: el.scrollHeight, behavior });
+  };
+
+  const handleChatScroll = () => {
+    if (Date.now() < autoScrollIgnoreUntilRef.current) return;
+    const el = chatContainerRef.current;
+    if (!el) return;
+    shouldAutoScrollRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 140;
+  };
+
+  useEffect(() => {
+    if (!didInitialScrollRef.current && activeMessages.length > 0) {
+      didInitialScrollRef.current = true;
+      shouldAutoScrollRef.current = true;
+      const initRaf = window.requestAnimationFrame(() => scrollChatToBottom('auto'));
+      return () => window.cancelAnimationFrame(initRaf);
+    }
+
+    const countIncreased = activeMessages.length > prevMessageCountRef.current;
+    const countChanged = activeMessages.length !== prevMessageCountRef.current;
+    const lastKeyChanged = lastMessageKey !== prevLastMessageKeyRef.current;
+    const startedGenerating = generating && !prevGeneratingRef.current;
+    const finishedGenerating = !generating && prevGeneratingRef.current;
+    prevMessageCountRef.current = activeMessages.length;
+    prevGeneratingRef.current = generating;
+    prevLastMessageKeyRef.current = lastMessageKey;
+
+    if (startedGenerating || countIncreased || lastKeyChanged) {
+      shouldAutoScrollRef.current = true;
+    }
+
+    if (!shouldAutoScrollRef.current && !startedGenerating) return;
+    if (!countChanged && !lastKeyChanged && !startedGenerating && !finishedGenerating && !streamingText) return;
+
+    const behavior: ScrollBehavior = streamingText && generating ? 'auto' : 'smooth';
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      scrollChatToBottom(behavior);
+      raf2 = window.requestAnimationFrame(() => scrollChatToBottom(behavior));
+    });
+    const timer = window.setTimeout(() => {
+      if (shouldAutoScrollRef.current || startedGenerating) {
+        scrollChatToBottom(behavior);
+      }
+    }, 120);
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      window.clearTimeout(timer);
+    };
+  }, [activeMessages.length, lastMessageKey, generating, streamingText]);
+
   useEffect(() => {
     if (aiPrefill) {
       if (aiPrefill.toolId) setSelectedTool(aiPrefill.toolId);
@@ -295,7 +363,7 @@ export const AIAssistantPage: React.FC = () => {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 min-h-[280px] max-h-[420px] overflow-y-auto space-y-3 pr-1">
+          <div className="flex-1 min-h-[280px] max-h-[420px] overflow-y-auto space-y-3 pr-1" ref={chatContainerRef} onScroll={handleChatScroll}>
             {activeMessages.length === 0 && !generating ? (
               <div className="py-12 text-center space-y-1">
                 <Sparkles className="h-7 w-7 mx-auto text-[#E3A64F]" />
