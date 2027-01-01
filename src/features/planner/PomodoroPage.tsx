@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Pause, Play, RotateCcw, Settings2, Timer } from 'lucide-react';
 import { usePomodoroStore, type PomodoroPhase } from '@/stores/usePomodoroStore';
 import { useDataStore } from '@/stores/useDataStore';
@@ -35,7 +35,8 @@ export const PomodoroPage: React.FC = () => {
 
   const subjects = useDataStore((s) => s.subjects);
   const tasks = useDataStore((s) => s.tasks);
-  const sessions = useDataStore((s) => s.studySessions.filter((x) => x.source === 'pomodoro'));
+  const rawStudySessions = useDataStore((s) => s.studySessions);
+  const sessions = useMemo(() => rawStudySessions.filter((x) => x.source === 'pomodoro'), [rawStudySessions]);
 
   const [showCustom, setShowCustom] = useState(false);
   const [fInput, setFInput] = useState(focusMinutes);
