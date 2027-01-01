@@ -39,7 +39,7 @@ import { BACKUP_SCHEMA_VERSION, enqueueSync, flushSyncQueue } from '@/database/s
 import { ACHIEVEMENT_DEFS, STREAK_MILESTONES, XP_RULES, evaluateAchievementProgress } from '@/lib/gamification';
 import { computeStreakStats } from '@/lib/streakEngine';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { pushWidgetSnapshot } from '@/services/nativeBridge';
+import { pushWidgetSnapshot, getCachedFestiveTheme } from '@/services/nativeBridge';
 import { showBrowserNotification } from '@/services/notifications';
 import { addDaysToKey, getUserTimezone, isTaskOverdue, toDateKey } from '@/utils/date';
 import { createId } from '@/utils/id';
@@ -404,8 +404,28 @@ export const useDataStore = create<DataState>((set, get) => ({
       return { date: k, status: stats.dayMap.get(k)?.status ?? 'future' };
     });
 
+    const completedTasksCount = s.tasks.filter((t) => !t.archived && t.status === 'done').length;
+    const overdueTasksCount = activeTasks.filter((t) => Boolean(t.deadline && t.deadline < todayKey)).length;
+    const nextDeadlines = activeTasks
+      .filter((t) => Boolean(t.deadline && t.deadline >= todayKey))
+      .sort((a, b) => (a.deadline || '').localeCompare(b.deadline || ''))
+      .slice(0, 3)
+      .map((t) => ({
+        id: t.id,
+        title: t.title,
+        deadline: t.deadline || '',
+        priority: t.priority,
+        subject: (t.subjectId && subjectMap.get(t.subjectId)) || 'Umum',
+      }));
+    const _widgetFestive = getCachedFestiveTheme();
     void pushWidgetSnapshot({
       updatedAt: new Date().toISOString(),
+      festiveThemeId: _widgetFestive.themeId,
+      festiveThemeName: _widgetFestive.themeName,
+      festiveEventName: _widgetFestive.eventName,
+      completedTasksCount,
+      overdueTasksCount,
+      nextDeadlines,
       dateKey: todayKey,
       currentStreak: stats.currentStreak,
       longestStreak: stats.longestStreak,

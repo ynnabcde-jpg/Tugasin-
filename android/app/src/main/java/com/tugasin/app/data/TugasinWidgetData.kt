@@ -49,5 +49,12 @@ data class TugasinWidgetSnapshot(
     val pomodoroEndTimeMs: Long? = null,
     val pomodoroRemainingSeconds: Int = 1500,
     val theme: String = "light",
-    val isEmpty: Boolean = true
+    val isEmpty: Boolean = true,
+    val festiveThemeId: String = "default",
+    val festiveThemeName: String = "",
+    val festiveEventName: String = "",
+    val accentColor: String = "",
+    val completedTasksCount: Int = 0,
+    val overdueTasksCount: Int = 0,
+    val nextDeadlines: List<WidgetDeadlineItem> = emptyList()
 )

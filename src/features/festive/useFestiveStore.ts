@@ -1,3 +1,4 @@
+import { pushFestiveThemeSnapshot } from '@/services/nativeBridge';
 import { useSyncExternalStore } from 'react';
 import {
   applyFestiveThemeToDom,
@@ -102,6 +103,11 @@ function syncExternalStoreAccentIfAvailable(hex: string): void {
         activeEvent: resolvedState.activeEvent,
       },
     }));
+    void pushFestiveThemeSnapshot({
+      themeId: resolvedState.effectiveThemeId,
+      eventName: resolvedState.activeEvent?.name ?? '',
+      accentColor: hex,
+    });
   }
 }
 
