@@ -49,6 +49,8 @@ dependencies {
     // Capacitor Android bridge (disinkronkan saat menjalankan npx cap sync android)
     implementation(project(":capacitor-android"))
     if (findProject(":capacitor-app") != null) {
+    if (findProject(":capacitor-local-notifications") != null) {
         implementation(project(":capacitor-app"))
+        implementation(project(":capacitor-local-notifications"))
     }
 }

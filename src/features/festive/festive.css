@@ -559,3 +559,52 @@ html[data-festive-dark-surface="true"] .festive-picker-row {
     margin: 0 !important;
   }
 }
+
+/* TUGASIN_TOAST_FIT_START */
+/* Memastikan seluruh toast tema muat pas di layar HP & tidak terpotong di semua tema */
+:root {
+  --tg-toast-top: calc(env(safe-area-inset-top, 0px) + 56px);
+  --tg-toast-side: calc(env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px));
+}
+
+[data-festive-toast],
+[data-toast="festive"],
+.festive-toast,
+.festive-toast-container,
+.festive-toast-wrap,
+.festive-toast-wrapper,
+.tugasin-festive-toast {
+  position: fixed !important;
+  top: var(--tg-toast-top) !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: auto !important;
+  max-width: min(440px, calc(100vw - 24px - var(--tg-toast-side))) !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  z-index: 9999 !important;
+}
+
+[data-festive-toast] *,
+.festive-toast *,
+.festive-toast-container *,
+.festive-toast-wrap *,
+.festive-toast-wrapper *,
+.tugasin-festive-toast * {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+/* Fallback defensif untuk kartu toast bernuansa tema yang menempel di pojok kanan-atas layar */
+html[data-festive-theme] [class*="toast"][class*="fixed"][class*="top-"],
+html[data-festive-theme] [role="status"][class*="fixed"][class*="top-"] {
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  max-width: min(440px, calc(100vw - 24px)) !important;
+}
+/* TUGASIN_TOAST_FIT_END */
