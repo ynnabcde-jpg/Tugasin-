@@ -185,7 +185,7 @@ export const AIAssistantPage: React.FC = () => {
   const currentToolMeta = AI_TOOLS.find((t) => t.id === selectedTool) || AI_TOOLS[0];
 
   return (
-    <div className="space-y-4">
+    <div className="tugasin-ai-page w-full min-w-0 max-w-full space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-extrabold flex items-center gap-2">
@@ -231,7 +231,7 @@ export const AIAssistantPage: React.FC = () => {
         </div>
       )}
 
-      <div className="grid lg:grid-cols-4 gap-4 min-h-[540px]">
+      <div className="grid lg:grid-cols-4 gap-4 min-h-[540px] min-w-0 max-w-full">
         {/* Chat Sidebar */}
         <div className="card-glass rounded-3xl p-3.5 space-y-2.5">
           <Button size="sm" className="w-full" icon={<Plus className="h-4 w-4" />} onClick={() => void handleNewChat()}>
@@ -261,7 +261,7 @@ export const AIAssistantPage: React.FC = () => {
         {/* Main Chat Area */}
         <div className="card-glass rounded-3xl p-4 sm:p-5 lg:col-span-3 flex flex-col gap-3">
           {/* 14 Tool Selector */}
-          <div className="flex gap-1.5 overflow-x-auto pb-1">
+          <div className="flex gap-1.5 overflow-x-auto pb-1 w-full min-w-0 max-w-full">
             {AI_TOOLS.map((tool) => (
               <button
                 key={tool.id}

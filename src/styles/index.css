@@ -79,3 +79,35 @@ html[data-font-size='large'] { font-size: 17.5px; }
 .safe-bottom {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
+
+/* tugasin-layout-fix */
+.tugasin-ai-page {
+  overflow-x: clip;
+}
+.tugasin-ai-page,
+.tugasin-ai-page > *,
+.tugasin-ai-page .grid,
+.tugasin-ai-page .grid > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.tugasin-ai-page .overflow-x-auto {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.tugasin-ai-page .overflow-x-auto::-webkit-scrollbar {
+  display: none;
+}
+.tugasin-ai-page .overflow-x-auto > * {
+  flex-shrink: 0;
+}
+.tugasin-ai-page textarea,
+.tugasin-ai-page input,
+.tugasin-ai-page select {
+  max-width: 100%;
+  min-width: 0;
+}
