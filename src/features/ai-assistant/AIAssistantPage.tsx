@@ -1,18 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  AlertCircle, Copy, Plus, RefreshCw, Send, Sparkles, Square, Trash2, WifiOff,
-} from 'lucide-react';
+import { AlertCircle, Copy, Plus, RefreshCw, Sparkles, Trash2, WifiOff } from 'lucide-react';
 import { useDataStore } from '@/stores/useDataStore';
 import { useUIStore } from '@/stores/useUIStore';
 import {
   AI_SUBJECTS, AI_TOOLS, fetchAvailableModels, getAIStatus, resolveProxyUrl, sendAIChatRequest,
-  type AIModelInfo,
+  type AIModelInfo, type AIChatContentPart,
 } from '@/services/aiService';
-import type { AIConversation, AIMessage } from '@/types/models';
+import type { AIConversation, AIMessage, AIMessageAttachment } from '@/types/models';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
 import { createId } from '@/utils/id';
+import { ChatComposer, ImagePreviewModal, MessageAttachments, buildOutgoingUserContent, defaultAttachmentPrompt } from './ChatComposer';
 
 export const AIAssistantPage: React.FC = () => {
   const conversations = useDataStore((s) => s.aiConversations);
@@ -37,6 +36,9 @@ export const AIAssistantPage: React.FC = () => {
   const [input, setInput] = useState('');
   const [generating, setGenerating] = useState(false);
   const [streamingText, setStreamingText] = useState('');
+  const [pendingAttachments, setPendingAttachments] = useState<AIMessageAttachment[]>([]);
+  const [thinkHarder, setThinkHarder] = useState(false);
+  const [previewImage, setPreviewImage] = useState<{ url: string; name: string } | null>(null);
   const [models, setModels] = useState<AIModelInfo[]>([]);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -157,7 +159,10 @@ export const AIAssistantPage: React.FC = () => {
 
   const handleSend = async (overrideText?: string) => {
     const text = (overrideText ?? input).trim();
-    if (!text || generating) return;
+    const currentAttachments = overrideText ? [] : pendingAttachments;
+    const hasAttachments = currentAttachments.length > 0;
+    if ((!text && !hasAttachments) || generating) return;
+    const effectiveText = text || defaultAttachmentPrompt(currentAttachments);
     if (aiStatus === 'configuration_required') {
       pushToast({
         title: 'AI belum dikonfigurasi',
@@ -171,23 +176,42 @@ export const AIAssistantPage: React.FC = () => {
       return;
     }
 
-    const convId = await ensureConversation(text);
+    const convId = await ensureConversation(effectiveText);
     const userMsg: AIMessage = {
       id: createId('msg'),
       conversationId: convId,
       role: 'user',
-      content: text,
+      content: effectiveText,
       toolUsed: selectedTool,
       model: null,
       createdAt: new Date().toISOString(),
+          ...(hasAttachments ? { attachments: currentAttachments } : {}),
     };
     await saveAIMessage(userMsg);
     if (!overrideText) setInput('');
+    if (!overrideText) setPendingAttachments([]);
 
     const toolObj = AI_TOOLS.find((t) => t.id === selectedTool);
-    const systemPrompt = `Kamu adalah Tugasin AI, asisten belajar ramah berbahasa ${settings.aiLanguage === 'en' ? 'Inggris' : 'Indonesia'} untuk siswa. Bantu dengan jelas, terstruktur, dan mudah dipahami. Mode alat: ${toolObj?.label || 'Umum'}${selectedSubject ? `. Mata pelajaran: ${selectedSubject}` : ''}.${buildContextBlock()}`;
+    const systemPrompt = (`Kamu adalah Tugasin AI, asisten belajar ramah berbahasa ${settings.aiLanguage === 'en' ? 'Inggris' : 'Indonesia'} untuk siswa. Bantu dengan jelas, terstruktur, dan mudah dipahami. Mode alat: ${toolObj?.label || 'Umum'}${selectedSubject ? `. Mata pelajaran: ${selectedSubject}` : ''}.${buildContextBlock()}`) + (thinkHarder ? '\n\nMODE BERPIKIR LEBIH KERAS AKTIF: Analisis pertanyaan secara mendalam, uraikan penalaran langkah demi langkah, periksa kembali hitungan atau asumsi sebelum menyimpulkan, lalu sajikan jawaban secara runtut.' : '');
 
-    const history = [...activeMessages.slice(-8), userMsg].map((m) => ({ role: m.role, content: m.content }));
+    const history: { role: 'user' | 'assistant' | 'system'; content: string | AIChatContentPart[] }[] = [
+      ...activeMessages
+        .filter((m) => m.id !== userMsg.id)
+        .slice(-8)
+        .map((m) => ({
+          role: m.role,
+          content:
+            m.content +
+            (m.attachments ?? [])
+              .filter((a) => a.kind === 'file' && a.textContent)
+              .map((a) => `\n\n[Isi file "${a.name}"]\n${(a.textContent || '').slice(0, 4000)}`)
+              .join('') +
+            ((m.attachments ?? []).some((a) => a.kind === 'image')
+              ? '\n[Pengguna sebelumnya melampirkan gambar]'
+              : ''),
+        })),
+      { role: 'user', content: buildOutgoingUserContent(effectiveText, currentAttachments) },
+    ];
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     setGenerating(true);
@@ -199,7 +223,7 @@ export const AIAssistantPage: React.FC = () => {
         model: settings.aiModel,
         messages: [{ role: 'system', content: systemPrompt }, ...history],
         temperature: settings.aiTemperature,
-        maxTokens: settings.aiMaxTokens,
+        maxTokens: thinkHarder ? Math.max(settings.aiMaxTokens || 1024, 2048) : settings.aiMaxTokens,
         stream: settings.aiStreaming,
         signal: ctrl.signal,
         onToken: (chunk) => setStreamingText((s) => s + chunk),
@@ -356,10 +380,7 @@ export const AIAssistantPage: React.FC = () => {
               <option value="">Mapel: Umum</option>
               {AI_SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
-            <label className="inline-flex items-center gap-1.5 font-bold cursor-pointer">
-              <input type="checkbox" checked={attachContext} onChange={(e) => setAttachContext(e.target.checked)} className="accent-[var(--color-primary)]" />
-              Sertakan konteks tugas & mapel aktif
-            </label>
+            
           </div>
 
           {/* Messages */}
@@ -382,6 +403,7 @@ export const AIAssistantPage: React.FC = () => {
                         : 'bg-[#F4F7FF] dark:bg-[#252E52] text-[#182058] dark:text-[#E8ECFA]'
                     }`}
                   >
+                    {m.attachments && m.attachments.length > 0 && <MessageAttachments attachments={m.attachments} onPreview={setPreviewImage} />}
                     <MarkdownRenderer content={m.content} />
                     {m.role === 'assistant' && !m.error && (
                       <div className="mt-2 flex items-center gap-2 text-[10px] font-bold opacity-70">
@@ -408,23 +430,25 @@ export const AIAssistantPage: React.FC = () => {
           </div>
 
           {/* Input Bar */}
-          <div className="flex items-end gap-2 pt-1">
-            <textarea
-              rows={2}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={currentToolMeta.placeholder}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void handleSend(); } }}
-              className="flex-1 rounded-2xl border border-[#D4DDF8] dark:border-[#3A4674] bg-white dark:bg-[#1A203A] px-3.5 py-2.5 text-sm focus:border-[var(--color-primary)] focus:outline-none resize-none"
-            />
-            {generating ? (
-              <Button variant="danger" icon={<Square className="h-4 w-4" />} onClick={() => abortRef.current?.abort()}>Stop</Button>
-            ) : (
-              <Button icon={<Send className="h-4 w-4" />} onClick={() => void handleSend()} disabled={!input.trim()}>Kirim</Button>
-            )}
-          </div>
+          <ChatComposer
+            input={input}
+            onInputChange={setInput}
+            placeholder={currentToolMeta.placeholder}
+            generating={generating}
+            attachments={pendingAttachments}
+            onAttachmentsChange={setPendingAttachments}
+            thinkHarder={thinkHarder}
+            onToggleThinkHarder={() => setThinkHarder((v) => !v)}
+            includeContext={attachContext}
+            onToggleContext={() => setAttachContext((v) => !v)}
+            onSend={() => void handleSend()}
+            onStop={() => abortRef.current?.abort()}
+            onNotify={(title, description, variant = 'warning') => pushToast({ title, description, variant })}
+          />
         </div>
       </div>
+    
+      <ImagePreviewModal image={previewImage} onClose={() => setPreviewImage(null)} />
     </div>
   );
 };

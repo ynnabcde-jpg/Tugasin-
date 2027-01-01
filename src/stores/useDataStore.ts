@@ -1057,7 +1057,7 @@ export const useDataStore = create<DataState>((set, get) => ({
       return { aiMessagesByConv: { ...s.aiMessagesByConv, [msg.conversationId]: next } };
     });
     await dbPut('aiMessages', msg);
-    try { Promise.resolve(enqueueSync('aiMessages', msg.id, 'upsert', msg)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
+    try { Promise.resolve(enqueueSync('aiMessages', msg.id, 'upsert', (() => { const { attachments: _att, ...syncMsg } = msg; return syncMsg; })())).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   buildBackupPayload: () => {

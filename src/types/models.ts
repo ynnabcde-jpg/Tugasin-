@@ -433,6 +433,16 @@ export interface UserAchievement {
   unlockedAt: string;
 }
 
+export interface AIMessageAttachment {
+  id: string;
+  kind: 'image' | 'file';
+  name: string;
+  mimeType: string;
+  size: number;
+  dataUrl?: string;
+  textContent?: string;
+}
+
 export interface AIMessage {
   id: string;
   conversationId: string;
@@ -442,6 +452,7 @@ export interface AIMessage {
   model: string | null;
   createdAt: string;
   error?: boolean;
+  attachments?: AIMessageAttachment[];
 }
 
 export interface AIConversation {

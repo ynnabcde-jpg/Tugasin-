@@ -4,10 +4,14 @@ export interface AIModelInfo {
   supportsVision?: boolean;
 }
 
+export type AIChatContentPart =
+  | { type: 'text'; text: string }
+  | { type: 'image_url'; image_url: { url: string } };
+
 export interface AIChatPayload {
   proxyUrl: string;
   model: string;
-  messages: { role: 'user' | 'assistant' | 'system'; content: string }[];
+  messages: { role: 'user' | 'assistant' | 'system'; content: string | AIChatContentPart[] }[];
   temperature?: number;
   maxTokens?: number;
   stream?: boolean;
