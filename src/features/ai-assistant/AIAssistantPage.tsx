@@ -1,3 +1,5 @@
+import './ios-bubbles.css';
+import { IOSTailSvg, UserMessageLongPress, UserMessageMenuHost, type UserMessageTarget } from './UserMessageMenu';
 import React, { useEffect, useRef, useState } from 'react';
 import { AlertCircle, Copy, Plus, RefreshCw, Sparkles, Trash2, WifiOff } from 'lucide-react';
 import { useDataStore } from '@/stores/useDataStore';
@@ -23,6 +25,8 @@ export const AIAssistantPage: React.FC = () => {
   const saveAIConversation = useDataStore((s) => s.saveAIConversation);
   const deleteAIConversation = useDataStore((s) => s.deleteAIConversation);
   const saveAIMessage = useDataStore((s) => s.saveAIMessage);
+  const deleteAIMessagesFrom = useDataStore((s) => s.deleteAIMessagesFrom);
+  const [userMenuTarget, setUserMenuTarget] = useState<UserMessageTarget | null>(null);
   const updateSettings = useDataStore((s) => s.updateSettings);
   const aiPrefill = useUIStore((s) => s.aiPrefill);
   const setAIPrefill = useUIStore((s) => s.setAIPrefill);
@@ -157,9 +161,10 @@ export const AIAssistantPage: React.FC = () => {
     return `\n\n[Konteks Akademik Pengguna]\nMapel: ${subNames || '-'}\nTugas aktif:\n${openTasks || '-'}\nCatatan terbaru: ${recentNote || '-'}`;
   };
 
-  const handleSend = async (overrideText?: string) => {
+  const handleSend = async (overrideText?: string, overrideAttachments?: AIMessageAttachment[], overrideHistory?: AIMessage[]) => {
     const text = (overrideText ?? input).trim();
-    const currentAttachments = overrideText ? [] : pendingAttachments;
+    const isOverride = overrideText !== undefined || overrideAttachments !== undefined;
+    const currentAttachments = overrideAttachments !== undefined ? overrideAttachments : (overrideText ? [] : pendingAttachments);
     const hasAttachments = currentAttachments.length > 0;
     if ((!text && !hasAttachments) || generating) return;
     const effectiveText = text || defaultAttachmentPrompt(currentAttachments);
@@ -188,14 +193,14 @@ export const AIAssistantPage: React.FC = () => {
           ...(hasAttachments ? { attachments: currentAttachments } : {}),
     };
     await saveAIMessage(userMsg);
-    if (!overrideText) setInput('');
-    if (!overrideText) setPendingAttachments([]);
+    if (!isOverride) setInput('');
+    if (!isOverride) setPendingAttachments([]);
 
     const toolObj = AI_TOOLS.find((t) => t.id === selectedTool);
     const systemPrompt = ((`Kamu adalah Tugasin AI, asisten belajar ramah berbahasa ${settings.aiLanguage === 'en' ? 'Inggris' : 'Indonesia'} untuk siswa. Bantu dengan jelas, terstruktur, dan mudah dipahami. Mode alat: ${toolObj?.label || 'Umum'}${selectedSubject ? `. Mata pelajaran: ${selectedSubject}` : ''}.${buildContextBlock()}`) + (thinkHarder ? '\n\nMODE BERPIKIR LEBIH KERAS AKTIF: Analisis pertanyaan secara mendalam, uraikan penalaran langkah demi langkah, periksa kembali hitungan atau asumsi sebelum menyimpulkan, lalu sajikan jawaban secara runtut.' : '')) + "\n\nFORMAT MATEMATIKA & PENULISAN: Untuk semua rumus dan hitungan (pecahan, perkalian, pembagian, penjumlahan, pengurangan, pangkat, akar, persamaan), gunakan LaTeX valid yang kompatibel dengan KaTeX: \\(...\\) untuk rumus di dalam kalimat dan \\[...\\] untuk langkah hitung tersendiri. Gunakan \\frac{a}{b} untuk pecahan, \\times untuk perkalian (×), \\div untuk pembagian (÷), + untuk penjumlahan, - untuk pengurangan, dan \\boxed{...} untuk hasil akhir. Pecah langkah hitung panjang menjadi satu langkah per baris agar rapi dan terbaca jelas di layar HP.";
 
     const history: { role: 'user' | 'assistant' | 'system'; content: string | AIChatContentPart[] }[] = [
-      ...activeMessages
+      ...(overrideHistory ?? activeMessages)
         .filter((m) => m.id !== userMsg.id)
         .slice(-8)
         .map((m) => ({
@@ -257,6 +262,22 @@ export const AIAssistantPage: React.FC = () => {
       abortRef.current = null;
     }
   };
+  const handleEditUserMessage = async (
+    msg: AIMessage,
+    newText: string,
+    newAttachments: AIMessageAttachment[],
+  ) => {
+    if (generating) {
+      pushToast({ title: 'Tunggu jawaban AI selesai dulu', variant: 'warning' });
+      return;
+    }
+    const convMsgs = messagesByConv[msg.conversationId] ?? activeMessages;
+    const idx = convMsgs.findIndex((x) => x.id === msg.id);
+    const prior = idx >= 0 ? convMsgs.slice(0, idx) : [];
+    await deleteAIMessagesFrom(msg.conversationId, msg.id);
+    await handleSend(newText, newAttachments, prior);
+  };
+
 
   const handleNewChat = async () => {
     const now = new Date().toISOString();
@@ -392,41 +413,78 @@ export const AIAssistantPage: React.FC = () => {
                 <p className="text-xs text-[#6B759E] dark:text-[#9CA8CF]">Pilih alat bantu di atas, tulis soal atau topik, lalu tekan Kirim.</p>
               </div>
             ) : (
-              activeMessages.map((m) => (
-                <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div
-                    className={`max-w-[88%] rounded-3xl px-4 py-3 text-sm ${
-                      m.role === 'user'
-                        ? 'bg-[#76B5FC] text-[#182058]'
-                        : m.error
-                        ? 'bg-[#FDE6E8] text-[#9A2A35] border border-[#F5B9BC]'
-                        : 'bg-[#F4F7FF] dark:bg-[#252E52] text-[#182058] dark:text-[#E8ECFA]'
-                    }`}
-                  >
-                    {m.attachments && m.attachments.length > 0 && <MessageAttachments attachments={m.attachments} onPreview={setPreviewImage} />}
-                    <MarkdownRenderer content={m.content} />
-                    {m.role === 'assistant' && !m.error && (
-                      <div className="mt-2 flex items-center gap-2 text-[10px] font-bold opacity-70">
-                        {m.model && <span>{m.model}</span>}
-                        <button type="button" onClick={() => { void navigator.clipboard?.writeText(m.content); pushToast({ title: 'Disalin', variant: 'info' }); }} className="inline-flex items-center gap-1 hover:underline">
-                          <Copy className="h-3 w-3" /> Salin
-                        </button>
-                        <button type="button" onClick={() => { const lastUser = [...activeMessages].reverse().find((x) => x.role === 'user'); if (lastUser) void handleSend(lastUser.content); }} className="inline-flex items-center gap-1 hover:underline">
-                          <RefreshCw className="h-3 w-3" /> Ulangi
-                        </button>
+              activeMessages.map((m, idx, arr) => {
+                    const prevMsg = arr[idx - 1];
+                    const nextMsg = arr[idx + 1];
+                    const isGroupStart = !prevMsg || prevMsg.role !== m.role;
+                    const isTail = !nextMsg || nextMsg.role !== m.role;
+                    return (
+                      <div
+                        key={m.id}
+                        className={`ios-msg-row ${m.role === 'user' ? 'ios-msg-row-user' : 'ios-msg-row-assistant'}`}
+                        data-group-start={isGroupStart ? 'true' : 'false'}
+                      >
+                        {m.role === 'user' ? (
+                          <UserMessageLongPress
+                            message={m}
+                            isTail={isTail}
+                            isMenuOpen={userMenuTarget?.message.id === m.id}
+                            onOpenMenu={setUserMenuTarget}
+                          >
+                            {m.attachments && m.attachments.length > 0 && (
+                              <MessageAttachments attachments={m.attachments} onPreview={setPreviewImage} />
+                            )}
+                            {m.content && <div className="whitespace-pre-wrap">{m.content}</div>}
+                          </UserMessageLongPress>
+                        ) : (
+                          <>
+                            <div
+                              className="ios-bubble ios-bubble-assistant"
+                              data-tail={isTail ? 'true' : 'false'}
+                              data-error={m.error ? 'true' : 'false'}
+                            >
+                              {m.attachments && m.attachments.length > 0 && (
+                                <MessageAttachments attachments={m.attachments} onPreview={setPreviewImage} />
+                              )}
+                              <MarkdownRenderer content={m.content} />
+                              {isTail && <IOSTailSvg variant={m.error ? 'error' : 'assistant'} />}
+                            </div>
+                            {m.role === 'assistant' && !m.error && (
+                              <div className="ios-assistant-meta">
+                                {m.model && <span>{m.model}</span>}
+                                <button
+                                  type="button"
+                                  onClick={() => { void navigator.clipboard?.writeText(m.content); pushToast({ title: 'Disalin', variant: 'info' }); }}
+                                  className="inline-flex items-center gap-1 hover:underline"
+                                >
+                                  <Copy className="h-3 w-3" /> Salin
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const lastUser = [...activeMessages].reverse().find((x) => x.role === 'user');
+                                    if (lastUser) void handleSend(lastUser.content, lastUser.attachments);
+                                  }}
+                                  className="inline-flex items-center gap-1 hover:underline"
+                                >
+                                  <RefreshCw className="h-3 w-3" /> Ulangi
+                                </button>
+                              </div>
+                            )}
+                          </>
+                        )}
                       </div>
-                    )}
-                  </div>
-                </div>
-              ))
+                    );
+                  })
             )}
             {generating && (
-              <div className="flex justify-start">
-                <div className="max-w-[88%] rounded-3xl bg-[#F4F7FF] dark:bg-[#252E52] px-4 py-3 text-sm">
-                  {streamingText ? <MarkdownRenderer content={streamingText} /> : <span className="text-xs font-bold text-[#6B759E]">Sedang menyusun jawaban...</span>}
-                </div>
-              </div>
-            )}
+                  <div className="ios-msg-row ios-msg-row-assistant" data-group-start="true">
+                    <div className="ios-bubble ios-bubble-assistant" data-tail="true" data-error="false">
+                      {streamingText ? <MarkdownRenderer content={streamingText} /> : <span className="text-xs font-bold text-[#6B759E]">Sedang menyusun jawaban...</span>}
+                      <IOSTailSvg variant="assistant" />
+                    </div>
+                  </div>
+                )}
           </div>
 
           {/* Input Bar */}
@@ -449,6 +507,13 @@ export const AIAssistantPage: React.FC = () => {
       </div>
     
       <ImagePreviewModal image={previewImage} onClose={() => setPreviewImage(null)} />
-    </div>
+    
+      <UserMessageMenuHost
+        target={userMenuTarget}
+        onCloseMenu={() => setUserMenuTarget(null)}
+        onNotify={(title, variant) => pushToast({ title, variant })}
+        onEditSubmit={handleEditUserMessage}
+      />
+</div>
   );
 };

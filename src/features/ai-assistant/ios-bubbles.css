@@ -1,0 +1,325 @@
+/* Bubble Chat iOS Asli (iMessage style) untuk Tugasin AI Assistant */
+
+.ios-msg-row {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.ios-msg-row[data-group-start="true"] {
+  margin-top: 10px;
+}
+
+.ios-msg-row-user {
+  align-items: flex-end;
+  padding-right: 7px;
+}
+
+.ios-msg-row-assistant {
+  align-items: flex-start;
+  padding-left: 7px;
+}
+
+.ios-bubble-pressable {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: min(82%, 520px);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  cursor: pointer;
+  outline: none;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), filter 140ms ease;
+}
+
+.ios-bubble-pressable[data-pressed="true"],
+.ios-bubble-pressable[data-menu-open="true"] {
+  transform: scale(0.968);
+  filter: brightness(0.94);
+}
+
+.ios-bubble {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+  border-radius: 19px;
+}
+
+.ios-bubble-user {
+  padding: 8px 14px;
+  min-height: 36px;
+  background-color: var(--tg-accent-btn, #007AFF);
+  color: #FFFFFF;
+  font-size: 15px;
+  line-height: 1.38;
+  font-weight: 400;
+  letter-spacing: -0.008em;
+  box-shadow: 0 1px 2px rgba(0, 122, 255, 0.14);
+}
+
+.ios-bubble-user[data-tail="true"] {
+  border-bottom-right-radius: 6px;
+}
+
+.ios-bubble-user p {
+  margin: 0;
+  color: #FFFFFF;
+}
+
+.ios-bubble-user p + p {
+  margin-top: 6px;
+}
+
+.ios-bubble-user .whitespace-pre-wrap {
+  color: #FFFFFF;
+}
+
+.ios-bubble-assistant {
+  max-width: min(88%, 640px);
+  padding: 9px 14px;
+  min-height: 36px;
+  background-color: #E9E9EB;
+  color: #111827;
+  font-size: 14.5px;
+  line-height: 1.48;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.ios-bubble-assistant[data-tail="true"] {
+  border-bottom-left-radius: 6px;
+}
+
+.ios-bubble-assistant > :first-child {
+  margin-top: 0;
+}
+
+.ios-bubble-assistant > :last-child {
+  margin-bottom: 0;
+}
+
+.ios-bubble-assistant[data-error="true"] {
+  background-color: #FEF2F2;
+  color: #991B1B;
+  border: 1px solid #FECACA;
+}
+
+html.dark .ios-bubble-assistant,
+[data-theme="dark"] .ios-bubble-assistant {
+  background-color: #262629;
+  color: #F5F5F7;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+html.dark .ios-bubble-assistant[data-error="true"],
+[data-theme="dark"] .ios-bubble-assistant[data-error="true"] {
+  background-color: rgba(127, 29, 29, 0.4);
+  color: #FECACA;
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+/* Ekor lengkung iMessage SVG (transparan, mulus di atas gradien/tema apa pun) */
+.ios-tail {
+  position: absolute;
+  bottom: 0;
+  width: 12px;
+  height: 20px;
+  pointer-events: none;
+  display: block;
+}
+
+.ios-tail-user {
+  right: -6px;
+  color: var(--tg-accent-btn, #007AFF);
+}
+
+.ios-tail-assistant {
+  left: -6px;
+  color: #E9E9EB;
+  transform: scaleX(-1);
+}
+
+.ios-tail-assistant-error {
+  left: -6px;
+  color: #FEF2F2;
+  transform: scaleX(-1);
+}
+
+html.dark .ios-tail-assistant,
+[data-theme="dark"] .ios-tail-assistant {
+  color: #262629;
+}
+
+html.dark .ios-tail-assistant-error,
+[data-theme="dark"] .ios-tail-assistant-error {
+  color: rgba(127, 29, 29, 0.4);
+}
+
+/* Baris meta (model, Salin, Ulangi) rapi di bawah bubble AI */
+.ios-assistant-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6B7280;
+}
+
+html.dark .ios-assistant-meta,
+[data-theme="dark"] .ios-assistant-meta {
+  color: #9CA3AF;
+}
+
+/* Menu konteks tekan-tahan ala iOS / ChatGPT */
+.ios-ctx-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(2.5px);
+  -webkit-backdrop-filter: blur(2.5px);
+  animation: iosFadeIn 150ms ease-out;
+}
+
+.ios-ctx-card {
+  position: fixed;
+  z-index: 9991;
+  width: 236px;
+  background: rgba(255, 255, 255, 0.97);
+  border-radius: 20px;
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  padding: 8px 0;
+  transform-origin: top right;
+  animation: iosMenuPop 170ms cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+html.dark .ios-ctx-card,
+[data-theme="dark"] .ios-ctx-card {
+  background: rgba(38, 38, 42, 0.97);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.ios-ctx-time {
+  padding: 8px 18px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6B7280;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  margin-bottom: 4px;
+}
+
+html.dark .ios-ctx-time,
+[data-theme="dark"] .ios-ctx-time {
+  color: #9CA3AF;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.ios-ctx-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 18px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 500;
+  color: #111827;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.ios-ctx-item:hover,
+.ios-ctx-item:active {
+  background-color: rgba(15, 23, 42, 0.055);
+}
+
+html.dark .ios-ctx-item,
+[data-theme="dark"] .ios-ctx-item {
+  color: #F3F4F6;
+}
+
+html.dark .ios-ctx-item:hover,
+html.dark .ios-ctx-item:active,
+[data-theme="dark"] .ios-ctx-item:hover,
+[data-theme="dark"] .ios-ctx-item:active {
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+.ios-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9995;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.44);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: iosFadeIn 150ms ease-out;
+}
+
+.ios-modal-panel {
+  width: 100%;
+  max-width: 460px;
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  color: #111827;
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+  animation: iosMenuPop 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark .ios-modal-panel,
+[data-theme="dark"] .ios-modal-panel {
+  background: #1E1F24;
+  color: #F3F4F6;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.ios-selectable-area {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+@keyframes iosFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes iosMenuPop {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Override defensif agar gaya tema/festive tidak mengubah warna teks putih bubble user */
+html[data-tg-themed="true"] .ios-bubble-user,
+html[data-tg-themed="true"] .ios-bubble-user p,
+html[data-tg-themed="true"] .ios-bubble-user span,
+html[data-tg-themed="true"] .ios-bubble-user a,
+html[data-tg-themed="true"] .ios-bubble-user div {
+  color: #FFFFFF !important;
+}
+
+html[data-tg-themed="true"] .ios-bubble-user {
+  background-color: var(--tg-accent-btn, #007AFF) !important;
+}
+
+html[data-tg-themed="true"] .ios-tail-user {
+  color: var(--tg-accent-btn, #007AFF) !important;
+}

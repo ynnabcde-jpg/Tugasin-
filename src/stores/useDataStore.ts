@@ -197,6 +197,7 @@ interface DataState {
   deleteAIConversation: (id: string) => Promise<void>;
   clearAllAIHistory: () => Promise<void>;
   saveAIMessage: (msg: AIMessage) => Promise<void>;
+  deleteAIMessagesFrom: (convId: string, fromMessageId: string) => Promise<void>;
 
   // Backup / Restore / Clear
   buildBackupPayload: () => BackupPayload;
@@ -1058,6 +1059,22 @@ export const useDataStore = create<DataState>((set, get) => ({
     });
     await dbPut('aiMessages', msg);
     try { Promise.resolve(enqueueSync('aiMessages', msg.id, 'upsert', (() => { const { attachments: _att, ...syncMsg } = msg; return syncMsg; })())).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
+  },
+  deleteAIMessagesFrom: async (convId, fromMessageId) => {
+    const existing = get().aiMessagesByConv[convId] ?? [];
+    const idx = existing.findIndex((m) => m.id === fromMessageId);
+    if (idx === -1) return;
+    const keep = existing.slice(0, idx);
+    const removed = existing.slice(idx);
+    set((s) => ({
+      aiMessagesByConv: {
+        ...s.aiMessagesByConv,
+        [convId]: keep,
+      },
+    }));
+    for (const m of removed) {
+      await dbDelete('aiMessages', m.id);
+    }
   },
 
   buildBackupPayload: () => {
