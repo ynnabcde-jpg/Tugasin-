@@ -8,6 +8,10 @@ const config: CapacitorConfig = {
     androidScheme: 'https',
   },
   plugins: {
+    LocalNotifications: {
+      smallIcon: 'ic_stat_tugasin',
+      iconColor: '#5B8FE0',
+    },
     App: {
       disableBackButtonHandler: false,
     },

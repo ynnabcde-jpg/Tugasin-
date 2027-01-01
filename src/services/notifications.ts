@@ -4,6 +4,10 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 export type NotificationPermissionState = 'granted' | 'denied' | 'default' | 'unsupported';
 
 const ANDROID_CHANNEL_ID = 'tugasin-reminders';
+export const TUGASIN_LOGO_URL = 'https://cdn.phototourl.com/anon/2027-01-01-b8d50ccd-4b83-4a4f-809b-a20361865ebd.png';
+const ANDROID_SMALL_ICON = 'ic_stat_tugasin';
+const ANDROID_LARGE_ICON = 'ic_tugasin_large';
+const ANDROID_ICON_COLOR = '#5B8FE0';
 let nativeChannelReady = false;
 
 export function isNativeNotificationAvailable(): boolean {
@@ -103,6 +107,9 @@ export function showBrowserNotification(title: string, body: string): boolean {
               title,
               body,
               channelId: ANDROID_CHANNEL_ID,
+              smallIcon: ANDROID_SMALL_ICON,
+              largeIcon: ANDROID_LARGE_ICON,
+              iconColor: ANDROID_ICON_COLOR,
               schedule: { at: new Date(Date.now() + 250) },
             },
           ],
@@ -118,8 +125,8 @@ export function showBrowserNotification(title: string, body: string): boolean {
   try {
     new Notification(title, {
       body,
-      icon: '/icons/icon-192x192.png',
-      badge: '/icons/icon-96x96.png',
+      icon: TUGASIN_LOGO_URL,
+      badge: TUGASIN_LOGO_URL,
     });
     return true;
   } catch {
