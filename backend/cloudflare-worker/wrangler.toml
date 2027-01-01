@@ -1,0 +1,15 @@
+name = "tugasin-ai-proxy"
+main = "src/index.ts"
+compatibility_date = "2024-11-27"
+
+[vars]
+# VERIFIKASI endpoint & model terbaru terhadap https://bangunweb.com/ai/docs.md
+# sebelum deploy produksi!
+BANGUNWEB_BASE_URL = "https://router.bangunweb.com/v1"
+BANGUNWEB_DEFAULT_MODEL = ""
+ALLOWED_ORIGINS = "http://localhost:5173,https://tugasin.pages.dev"
+MAX_BODY_BYTES = "65536"
+RATE_LIMIT_PER_MINUTE = "20"
+
+# JANGAN pernah menaruh BANGUNWEB_API_KEY di file ini!
+# Jalankan: wrangler secret put BANGUNWEB_API_KEY

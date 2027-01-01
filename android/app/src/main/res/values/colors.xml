@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tugasin_blue">#76B5FC</color>
+    <color name="tugasin_light_blue">#A2D6FD</color>
+    <color name="tugasin_lavender">#CDCFF6</color>
+    <color name="tugasin_yellow">#FCCE8E</color>
+    <color name="tugasin_navy">#182058</color>
+    <color name="tugasin_white">#FDFCFD</color>
+    <color name="tugasin_green">#54C295</color>
+</resources>

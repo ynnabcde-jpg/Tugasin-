@@ -1,0 +1,362 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  AlertCircle, Copy, Plus, RefreshCw, Send, Sparkles, Square, Trash2, WifiOff,
+} from 'lucide-react';
+import { useDataStore } from '@/stores/useDataStore';
+import { useUIStore } from '@/stores/useUIStore';
+import {
+  AI_SUBJECTS, AI_TOOLS, fetchAvailableModels, getAIStatus, resolveProxyUrl, sendAIChatRequest,
+  type AIModelInfo,
+} from '@/services/aiService';
+import type { AIConversation, AIMessage } from '@/types/models';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
+import { createId } from '@/utils/id';
+
+export const AIAssistantPage: React.FC = () => {
+  const conversations = useDataStore((s) => s.aiConversations);
+  const messagesByConv = useDataStore((s) => s.aiMessagesByConv);
+  const settings = useDataStore((s) => s.settings);
+  const tasks = useDataStore((s) => s.tasks);
+  const notes = useDataStore((s) => s.notes);
+  const subjects = useDataStore((s) => s.subjects);
+  const saveAIConversation = useDataStore((s) => s.saveAIConversation);
+  const deleteAIConversation = useDataStore((s) => s.deleteAIConversation);
+  const saveAIMessage = useDataStore((s) => s.saveAIMessage);
+  const updateSettings = useDataStore((s) => s.updateSettings);
+  const aiPrefill = useUIStore((s) => s.aiPrefill);
+  const setAIPrefill = useUIStore((s) => s.setAIPrefill);
+  const setRoute = useUIStore((s) => s.setRoute);
+  const pushToast = useUIStore((s) => s.pushToast);
+
+  const [activeConvId, setActiveConvId] = useState<string | null>(conversations[0]?.id ?? null);
+  const [selectedTool, setSelectedTool] = useState<string>('explain_topic');
+  const [selectedSubject, setSelectedSubject] = useState<string>('');
+  const [attachContext, setAttachContext] = useState(false);
+  const [input, setInput] = useState('');
+  const [generating, setGenerating] = useState(false);
+  const [streamingText, setStreamingText] = useState('');
+  const [models, setModels] = useState<AIModelInfo[]>([]);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const aiStatus = getAIStatus(settings.aiProxyUrl);
+  const activeMessages = activeConvId ? (messagesByConv[activeConvId] ?? []) : [];
+
+  useEffect(() => {
+    if (aiPrefill) {
+      if (aiPrefill.toolId) setSelectedTool(aiPrefill.toolId);
+      if (aiPrefill.prompt) setInput(aiPrefill.prompt);
+      if (aiPrefill.subject) setSelectedSubject(aiPrefill.subject);
+      setAIPrefill(null);
+    }
+  }, [aiPrefill, setAIPrefill]);
+
+  useEffect(() => {
+    const proxy = resolveProxyUrl(settings.aiProxyUrl);
+    if (!proxy || !navigator.onLine) return;
+    void fetchAvailableModels(proxy).then((res) => {
+      if (res.models.length > 0) setModels(res.models);
+    });
+  }, [settings.aiProxyUrl]);
+
+  const ensureConversation = async (firstTitle: string): Promise<string> => {
+    if (activeConvId && conversations.some((c) => c.id === activeConvId)) return activeConvId;
+    const now = new Date().toISOString();
+    const conv: AIConversation = {
+      id: createId('conv'),
+      userId: '',
+      title: firstTitle.slice(0, 48) || 'Obrolan Baru',
+      subjectId: null,
+      language: settings.aiLanguage,
+      draft: '',
+      createdAt: now,
+      updatedAt: now,
+    };
+    await saveAIConversation(conv);
+    setActiveConvId(conv.id);
+    return conv.id;
+  };
+
+  const buildContextBlock = (): string => {
+    if (!attachContext) return '';
+    const subNames = subjects.map((s) => s.name).slice(0, 8).join(', ');
+    const openTasks = tasks.filter((t) => t.status !== 'done' && !t.archived).slice(0, 5)
+      .map((t) => `- ${t.title}${t.deadline ? ` (deadline ${t.deadline})` : ''}`).join('\n');
+    const recentNote = notes[0] ? `${notes[0].title}: ${notes[0].content.slice(0, 200)}` : '';
+    return `\n\n[Konteks Akademik Pengguna]\nMapel: ${subNames || '-'}\nTugas aktif:\n${openTasks || '-'}\nCatatan terbaru: ${recentNote || '-'}`;
+  };
+
+  const handleSend = async (overrideText?: string) => {
+    const text = (overrideText ?? input).trim();
+    if (!text || generating) return;
+    if (aiStatus === 'configuration_required') {
+      pushToast({
+        title: 'AI belum dikonfigurasi',
+        description: 'Atur URL proxy Cloudflare Worker di Pengaturan > AI terlebih dahulu.',
+        variant: 'warning',
+      });
+      return;
+    }
+    if (aiStatus === 'offline') {
+      pushToast({ title: 'Sedang offline', description: 'Pesan tidak dikirim. Drafmu tetap tersimpan.', variant: 'warning' });
+      return;
+    }
+
+    const convId = await ensureConversation(text);
+    const userMsg: AIMessage = {
+      id: createId('msg'),
+      conversationId: convId,
+      role: 'user',
+      content: text,
+      toolUsed: selectedTool,
+      model: null,
+      createdAt: new Date().toISOString(),
+    };
+    await saveAIMessage(userMsg);
+    if (!overrideText) setInput('');
+
+    const toolObj = AI_TOOLS.find((t) => t.id === selectedTool);
+    const systemPrompt = `Kamu adalah Tugasin AI, asisten belajar ramah berbahasa ${settings.aiLanguage === 'en' ? 'Inggris' : 'Indonesia'} untuk siswa. Bantu dengan jelas, terstruktur, dan mudah dipahami. Mode alat: ${toolObj?.label || 'Umum'}${selectedSubject ? `. Mata pelajaran: ${selectedSubject}` : ''}.${buildContextBlock()}`;
+
+    const history = [...activeMessages.slice(-8), userMsg].map((m) => ({ role: m.role, content: m.content }));
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    setGenerating(true);
+    setStreamingText('');
+
+    try {
+      const res = await sendAIChatRequest({
+        proxyUrl: settings.aiProxyUrl,
+        model: settings.aiModel,
+        messages: [{ role: 'system', content: systemPrompt }, ...history],
+        temperature: settings.aiTemperature,
+        maxTokens: settings.aiMaxTokens,
+        stream: settings.aiStreaming,
+        signal: ctrl.signal,
+        onToken: (chunk) => setStreamingText((s) => s + chunk),
+      });
+      await saveAIMessage({
+        id: createId('msg'),
+        conversationId: convId,
+        role: 'assistant',
+        content: res.content,
+        toolUsed: selectedTool,
+        model: res.modelUsed || null,
+        createdAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      if ((err as Error).name !== 'AbortError') {
+        const msg = err instanceof Error ? err.message : 'Gagal menghubungi layanan AI.';
+        await saveAIMessage({
+          id: createId('msg'),
+          conversationId: convId,
+          role: 'assistant',
+          content: msg,
+          toolUsed: selectedTool,
+          model: null,
+          createdAt: new Date().toISOString(),
+          error: true,
+        });
+      }
+    } finally {
+      setGenerating(false);
+      setStreamingText('');
+      abortRef.current = null;
+    }
+  };
+
+  const handleNewChat = async () => {
+    const now = new Date().toISOString();
+    const conv: AIConversation = {
+      id: createId('conv'),
+      userId: '',
+      title: 'Percakapan Baru',
+      subjectId: null,
+      language: settings.aiLanguage,
+      draft: '',
+      createdAt: now,
+      updatedAt: now,
+    };
+    await saveAIConversation(conv);
+    setActiveConvId(conv.id);
+  };
+
+  const currentToolMeta = AI_TOOLS.find((t) => t.id === selectedTool) || AI_TOOLS[0];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-extrabold flex items-center gap-2">
+            <Sparkles className="h-6 w-6 text-[#E3A64F]" /> Tugasin AI Assistant
+          </h1>
+          <p className="text-xs sm:text-sm text-[#5A648E] dark:text-[#AAB4DA]">
+            Asisten belajar terhubung lewat proxy server-side yang aman (BangunWeb AI Router).
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Badge tone={aiStatus === 'ready' ? 'green' : aiStatus === 'offline' ? 'yellow' : 'red'}>
+            {aiStatus === 'ready' ? 'Proxy Terkonfigurasi' : aiStatus === 'offline' ? 'Offline' : 'CONFIGURATION REQUIRED'}
+          </Badge>
+          {models.length > 0 && (
+            <select
+              value={settings.aiModel}
+              onChange={(e) => void updateSettings({ aiModel: e.target.value })}
+              className="rounded-xl border border-[#D4DDF8] dark:border-[#3A4674] bg-white dark:bg-[#1F2644] px-2.5 py-1.5 text-xs font-bold"
+            >
+              <option value="">Model default server</option>
+              {models.map((m) => <option key={m.id} value={m.id}>{m.name || m.id}</option>)}
+            </select>
+          )}
+        </div>
+      </div>
+
+      {aiStatus === 'configuration_required' && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#FCCE8E] bg-[#FFF8EB] dark:bg-[#3F3220] px-4 py-3 text-xs text-[#7F5210] dark:text-[#FCCE8E]">
+          <div className="flex items-start gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>
+              <strong>CONFIGURATION REQUIRED:</strong> URL proxy AI belum diisi. Aplikasi tidak pernah menampilkan jawaban AI palsu.
+              Deploy Cloudflare Worker di folder <code className="font-mono">backend/cloudflare-worker</code> lalu isi URL-nya di Pengaturan AI.
+            </span>
+          </div>
+          <Button size="sm" variant="warm" onClick={() => setRoute('settings')}>Buka Pengaturan AI</Button>
+        </div>
+      )}
+
+      {aiStatus === 'offline' && (
+        <div className="flex items-center gap-2 rounded-3xl border border-[#FCCE8E] bg-[#FFF8EB] px-4 py-2.5 text-xs font-bold text-[#7F5210]">
+          <WifiOff className="h-4 w-4" /> Sedang offline — riwayat percakapan tetap bisa dibaca, pengiriman aktif saat terhubung kembali.
+        </div>
+      )}
+
+      <div className="grid lg:grid-cols-4 gap-4 min-h-[540px]">
+        {/* Chat Sidebar */}
+        <div className="card-glass rounded-3xl p-3.5 space-y-2.5">
+          <Button size="sm" className="w-full" icon={<Plus className="h-4 w-4" />} onClick={() => void handleNewChat()}>
+            Chat Baru
+          </Button>
+          <div className="space-y-1.5 max-h-[460px] overflow-y-auto">
+            {conversations.length === 0 ? (
+              <p className="py-8 text-center text-[11px] text-[#6B759E] dark:text-[#9CA8CF]">Belum ada riwayat obrolan.</p>
+            ) : (
+              conversations.map((c) => (
+                <div
+                  key={c.id}
+                  className={`flex items-center justify-between gap-1 rounded-2xl px-3 py-2 text-xs transition ${
+                    activeConvId === c.id ? 'bg-[#EBF4FF] dark:bg-[#233963] font-extrabold' : 'hover:bg-[#F5F8FF] dark:hover:bg-[#242D50]'
+                  }`}
+                >
+                  <button type="button" onClick={() => setActiveConvId(c.id)} className="truncate flex-1 text-left">
+                    {c.title}
+                  </button>
+                  <button type="button" onClick={() => void deleteAIConversation(c.id)} className="text-[#B93844] p-0.5"><Trash2 className="h-3.5 w-3.5" /></button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Main Chat Area */}
+        <div className="card-glass rounded-3xl p-4 sm:p-5 lg:col-span-3 flex flex-col gap-3">
+          {/* 14 Tool Selector */}
+          <div className="flex gap-1.5 overflow-x-auto pb-1">
+            {AI_TOOLS.map((tool) => (
+              <button
+                key={tool.id}
+                type="button"
+                onClick={() => setSelectedTool(tool.id)}
+                className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                  selectedTool === tool.id
+                    ? 'bg-[#182058] text-white dark:bg-[var(--color-primary)] dark:text-[#182058]'
+                    : 'bg-[#EEF2FF] text-[#4E5882] dark:bg-[#273054] dark:text-[#C5CEEC]'
+                }`}
+              >
+                {tool.label}
+              </button>
+            ))}
+          </div>
+
+          {/* 13 Subject Chips + Context Toggle */}
+          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+            <select
+              value={selectedSubject}
+              onChange={(e) => setSelectedSubject(e.target.value)}
+              className="rounded-xl border border-[#D4DDF8] dark:border-[#3A4674] bg-white dark:bg-[#1A203A] px-2.5 py-1 font-bold"
+            >
+              <option value="">Mapel: Umum</option>
+              {AI_SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+            <label className="inline-flex items-center gap-1.5 font-bold cursor-pointer">
+              <input type="checkbox" checked={attachContext} onChange={(e) => setAttachContext(e.target.checked)} className="accent-[var(--color-primary)]" />
+              Sertakan konteks tugas & mapel aktif
+            </label>
+          </div>
+
+          {/* Messages */}
+          <div className="flex-1 min-h-[280px] max-h-[420px] overflow-y-auto space-y-3 pr-1">
+            {activeMessages.length === 0 && !generating ? (
+              <div className="py-12 text-center space-y-1">
+                <Sparkles className="h-7 w-7 mx-auto text-[#E3A64F]" />
+                <p className="font-display text-sm font-extrabold">Tanya apa saja seputar pelajaranmu</p>
+                <p className="text-xs text-[#6B759E] dark:text-[#9CA8CF]">Pilih alat bantu di atas, tulis soal atau topik, lalu tekan Kirim.</p>
+              </div>
+            ) : (
+              activeMessages.map((m) => (
+                <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div
+                    className={`max-w-[88%] rounded-3xl px-4 py-3 text-sm ${
+                      m.role === 'user'
+                        ? 'bg-[#76B5FC] text-[#182058]'
+                        : m.error
+                        ? 'bg-[#FDE6E8] text-[#9A2A35] border border-[#F5B9BC]'
+                        : 'bg-[#F4F7FF] dark:bg-[#252E52] text-[#182058] dark:text-[#E8ECFA]'
+                    }`}
+                  >
+                    <MarkdownRenderer content={m.content} />
+                    {m.role === 'assistant' && !m.error && (
+                      <div className="mt-2 flex items-center gap-2 text-[10px] font-bold opacity-70">
+                        {m.model && <span>{m.model}</span>}
+                        <button type="button" onClick={() => { void navigator.clipboard?.writeText(m.content); pushToast({ title: 'Disalin', variant: 'info' }); }} className="inline-flex items-center gap-1 hover:underline">
+                          <Copy className="h-3 w-3" /> Salin
+                        </button>
+                        <button type="button" onClick={() => { const lastUser = [...activeMessages].reverse().find((x) => x.role === 'user'); if (lastUser) void handleSend(lastUser.content); }} className="inline-flex items-center gap-1 hover:underline">
+                          <RefreshCw className="h-3 w-3" /> Ulangi
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+            {generating && (
+              <div className="flex justify-start">
+                <div className="max-w-[88%] rounded-3xl bg-[#F4F7FF] dark:bg-[#252E52] px-4 py-3 text-sm">
+                  {streamingText ? <MarkdownRenderer content={streamingText} /> : <span className="text-xs font-bold text-[#6B759E]">Sedang menyusun jawaban...</span>}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Input Bar */}
+          <div className="flex items-end gap-2 pt-1">
+            <textarea
+              rows={2}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={currentToolMeta.placeholder}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void handleSend(); } }}
+              className="flex-1 rounded-2xl border border-[#D4DDF8] dark:border-[#3A4674] bg-white dark:bg-[#1A203A] px-3.5 py-2.5 text-sm focus:border-[var(--color-primary)] focus:outline-none resize-none"
+            />
+            {generating ? (
+              <Button variant="danger" icon={<Square className="h-4 w-4" />} onClick={() => abortRef.current?.abort()}>Stop</Button>
+            ) : (
+              <Button icon={<Send className="h-4 w-4" />} onClick={() => void handleSend()} disabled={!input.trim()}>Kirim</Button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

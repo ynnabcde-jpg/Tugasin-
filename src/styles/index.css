@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #76B5FC;
+  --color-primary-hover: #5CA4F8;
+  --color-surface: #FFFFFF;
+  --color-bg: #FDFCFD;
+  --color-border: #D9E2FB;
+  --color-text: #182058;
+  --color-muted: #5A648E;
+  font-size: 16px;
+}
+
+html[data-accent='lavender'] { --color-primary: #9DB3F2; --color-primary-hover: #839DEB; }
+html[data-accent='peach'] { --color-primary: #F2A98E; --color-primary-hover: #EA9373; }
+html[data-accent='mint'] { --color-primary: #6CC5A7; --color-primary-hover: #54B494; }
+
+html[data-font-size='small'] { font-size: 14.5px; }
+html[data-font-size='medium'] { font-size: 16px; }
+html[data-font-size='large'] { font-size: 17.5px; }
+
+.dark {
+  --color-surface: #1F2644;
+  --color-bg: #171C33;
+  --color-border: #343F6A;
+  --color-text: #E8ECFA;
+  --color-muted: #AAB4DA;
+}
+
+@layer base {
+  html, body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    overflow-x: hidden;
+    font-family: "Nunito Sans", "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.pastel-backdrop {
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(162, 214, 253, 0.32), transparent 34%),
+    radial-gradient(circle at 88% 8%, rgba(205, 207, 246, 0.36), transparent 32%),
+    radial-gradient(circle at 80% 90%, rgba(249, 228, 219, 0.34), transparent 36%);
+}
+
+.dark .pastel-backdrop {
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(118, 181, 252, 0.10), transparent 36%),
+    radial-gradient(circle at 88% 8%, rgba(157, 179, 242, 0.12), transparent 36%),
+    radial-gradient(circle at 80% 90%, rgba(205, 207, 246, 0.08), transparent 38%);
+}
+
+.card-glass {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid #DCE3FA;
+  box-shadow: 0 8px 24px -8px rgba(24, 32, 88, 0.07);
+}
+
+.dark .card-glass {
+  background: rgba(31, 38, 68, 0.90);
+  border: 1.5px solid #343F6A;
+  box-shadow: 0 10px 26px -10px rgba(8, 10, 24, 0.45);
+}
+
+/* Scrollbar halus */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(157, 179, 242, 0.45); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(118, 181, 252, 0.65); }
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}

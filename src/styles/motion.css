@@ -1,0 +1,84 @@
+/* =====================================================================
+ * TUGASIN! Centralized Motion Design Tokens
+ * Identitas: Smooth, Soft, Playful, Natural, Fluid & Delightful
+ * ===================================================================== */
+
+:root {
+  --motion-fast: 200ms;
+  --motion-normal: 300ms;
+  --motion-slow: 500ms;
+  --motion-page: 420ms;
+  --motion-progress: 700ms;
+  --motion-celebrate: 800ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --motion-scale: 1;
+}
+
+html[data-motion-intensity='soft'] {
+  --motion-scale: 0.75;
+}
+
+html[data-motion-intensity='playful'] {
+  --motion-scale: 1.05;
+}
+
+html[data-reduced-motion='true'] *,
+html[data-reduced-motion='true'] *::before,
+html[data-reduced-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 120ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-respect-system-motion='true'] *,
+  html[data-respect-system-motion='true'] *::before,
+  html[data-respect-system-motion='true'] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes tugasin-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes tugasin-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes tugasin-pulse-soft {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+.tugasin-float {
+  animation: tugasin-float 5.2s var(--motion-ease) infinite;
+}
+
+.tugasin-shimmer {
+  background: linear-gradient(90deg, rgba(205, 207, 246, 0.25) 25%, rgba(162, 214, 253, 0.45) 50%, rgba(205, 207, 246, 0.25) 75%);
+  background-size: 200% 100%;
+  animation: tugasin-shimmer 1.6s ease-in-out infinite;
+}
+
+.dark .tugasin-shimmer {
+  background: linear-gradient(90deg, rgba(52, 63, 106, 0.45) 25%, rgba(118, 181, 252, 0.2) 50%, rgba(52, 63, 106, 0.45) 75%);
+  background-size: 200% 100%;
+}
+
+.tugasin-press {
+  transition: transform var(--motion-fast) var(--motion-spring), box-shadow var(--motion-fast) var(--motion-ease), background-color var(--motion-normal) var(--motion-ease);
+}
+
+.tugasin-press:active {
+  transform: scale(0.97);
+}

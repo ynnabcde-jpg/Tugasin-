@@ -1,0 +1,10 @@
+project_id = "tugasin-app"
+
+[api]
+enabled = true
+port = 54321
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173", "https://tugasin.pages.dev"]

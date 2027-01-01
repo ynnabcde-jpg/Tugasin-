@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TUGASIN!</string>
+    <string name="widget_today_tasks_desc">Tugas hari ini dengan progres cepat</string>
+    <string name="widget_deadline_desc">Countdown deadline terdekat</string>
+    <string name="widget_schedule_desc">Jadwal kelas hari ini</string>
+    <string name="widget_progress_desc">Ringkasan belajar harian</string>
+    <string name="widget_pomodoro_desc">Timer fokus Pomodoro langsung dari layar utama</string>
+    <string name="widget_quick_action_desc">Akses cepat ke fitur utama TUGASIN!</string>
+    <string name="widget_streak_desc">Pantau streak belajar dan XP harianmu</string>
+</resources>
