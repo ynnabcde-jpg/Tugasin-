@@ -130,14 +130,14 @@ export function buildSeedData() {
       subject_id: 'subj-mtk',
       folder_id: 'fld-2',
       title: 'Rumus Ukuran Pemusatan Data',
-      content_md: '### Mean (Rata-rata)
+      content_md: `### Mean (Rata-rata)
 Jumlah seluruh nilai dibagi banyaknya data.
 
 ### Median
 Nilai tengah setelah data diurutkan dari kecil ke besar.
 
 ### Modus
-Nilai yang paling sering muncul dalam kelompok data.',
+Nilai yang paling sering muncul dalam kelompok data.`,
       summary_ai: 'Mean = rata-rata, Median = nilai tengah terurut, Modus = frekuensi terbanyak.',
       is_pinned: true,
       created_at: now,
@@ -149,10 +149,10 @@ Nilai yang paling sering muncul dalam kelompok data.',
       subject_id: 'subj-digi',
       folder_id: 'fld-1',
       title: 'Framework Copywriting AIDA',
-      content_md: '- **Attention**: Hook yang bikin pembaca berhenti scroll.
+      content_md: `- **Attention**: Hook yang bikin pembaca berhenti scroll.
 - **Interest**: Fakta atau cerita yang relevan.
 - **Desire**: Manfaat utama produk bagi pembeli.
-- **Action**: Ajakan jelas (CTA) seperti "Cek sekarang".',
+- **Action**: Ajakan jelas (CTA) seperti "Cek sekarang".`,
       summary_ai: 'AIDA memandu pembaca dari tertarik hingga melakukan aksi pembelian.',
       is_pinned: false,
       created_at: now,
