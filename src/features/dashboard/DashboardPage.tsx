@@ -1,25 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import {
-  ArrowDown, ArrowUp, BookOpen, CalendarClock, CheckCircle2, Clock, Eye, EyeOff,
-  NotebookPen, Plus, SlidersHorizontal, Sparkles, Timer, Trophy,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, BookOpen, CalendarClock, CheckCircle2, Clock, Eye, EyeOff, NotebookPen, Plus, Sparkles, Timer, Trophy } from 'lucide-react';
 import { BentoCard, CountUpNumber, StaggerContainer } from '@/components/animation/MotionPrimitives';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
-import { useAuthStore } from '@/stores/useAuthStore';
 import { useDataStore } from '@/stores/useDataStore';
 import { useUIStore } from '@/stores/useUIStore';
 import { useStreak } from '@/hooks/useStreak';
 import { computeLevelFromXP, getTotalXP } from '@/lib/gamification';
-import {
-  formatDurationMinutes, formatIndonesianDate, formatTimeDisplay, getDaysRemainingLabel,
-  getGreetingByHour, toDateKey,
-} from '@/utils/date';
+import { formatDurationMinutes, formatTimeDisplay, getDaysRemainingLabel, toDateKey } from '@/utils/date';
 import { DashboardStreakCard } from '@/features/streak/DashboardStreakCard';
+import { GreetingClockHeader } from '@/components/dashboard/GreetingClockHeader';
 
 export const DashboardPage: React.FC = () => {
-  const user = useAuthStore((s) => s.user);
   const tasks = useDataStore((s) => s.tasks);
   const subjects = useDataStore((s) => s.subjects);
   const sessions = useDataStore((s) => s.studySessions);
@@ -277,22 +270,7 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <StaggerContainer className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-bold text-[#6B759E] dark:text-[#9CA8CF]">
-            {formatIndonesianDate(todayKey, { withWeekday: true })}
-          </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#182058] dark:text-[#E8ECFA]">
-            {getGreetingByHour()}, {user?.name || 'Pelajar'}!
-          </h1>
-          <p className="text-xs sm:text-sm text-[#5A648E] dark:text-[#AAB4DA]">
-            Urus Tugas, Atur Waktu, Raih Prestasi!
-          </p>
-        </div>
-        <Button variant="secondary" size="sm" icon={<SlidersHorizontal className="h-4 w-4" />} onClick={() => setCustomizeOpen(true)}>
-          Atur Dashboard
-        </Button>
-      </div>
+      <GreetingClockHeader onCustomize={() => setCustomizeOpen(true)} />
 
       {/* Render Bento Grid — pairing Schedule + Deadlines nicely when both visible */}
       <div className="space-y-4">
