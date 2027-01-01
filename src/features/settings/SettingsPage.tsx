@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Download, RefreshCw, Settings, Trash2, Upload } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Download, RefreshCw, Settings, Trash2, Upload, Smartphone } from 'lucide-react';
 import { useDataStore } from '@/stores/useDataStore';
 import { useUIStore } from '@/stores/useUIStore';
 import type { AccentTheme, FontSizeOption, MotionIntensity, ThemeMode } from '@/types/models';
@@ -7,6 +7,25 @@ import { Button } from '@/components/ui/Button';
 import { Input, Select } from '@/components/ui/Input';
 import { downloadTextFile, exportCalendarToIcs, exportTasksToCsv, validateBackupPayload } from '@/database/syncEngine';
 import { testAIConnection } from '@/services/aiService';
+import { Capacitor } from '@capacitor/core';
+
+const APK_DOWNLOAD_URL =
+  ((import.meta.env.VITE_APK_DOWNLOAD_URL as string | undefined) || '').trim() ||
+  'https://github.com/ynnabcde-jpg/Tugasin-/releases/latest/download/Tugasin.apk';
+
+function checkInstalledAppContext(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (Capacitor.isNativePlatform()) return true;
+  const nav = window.navigator as Navigator & { standalone?: boolean };
+  if (nav.standalone === true) return true;
+  if (typeof window.matchMedia === 'function') {
+    return (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches
+    );
+  }
+  return false;
+}
 
 export const SettingsPage: React.FC = () => {
   const settings = useDataStore((s) => s.settings);
@@ -23,6 +42,21 @@ export const SettingsPage: React.FC = () => {
 
   const [testingAI, setTestingAI] = useState(false);
   const [testResult, setTestResult] = useState<string | null>(null);
+  const [isInstalledApp, setIsInstalledApp] = useState<boolean>(() => checkInstalledAppContext());
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const sync = () => setIsInstalledApp(checkInstalledAppContext());
+    const mqStandalone = window.matchMedia('(display-mode: standalone)');
+    const mqFullscreen = window.matchMedia('(display-mode: fullscreen)');
+    mqStandalone.addEventListener?.('change', sync);
+    mqFullscreen.addEventListener?.('change', sync);
+    sync();
+    return () => {
+      mqStandalone.removeEventListener?.('change', sync);
+      mqFullscreen.removeEventListener?.('change', sync);
+    };
+  }, []);
 
   const handleExportJson = () => {
     const payload = buildBackupPayload();
@@ -194,6 +228,40 @@ export const SettingsPage: React.FC = () => {
           </Button>
         </div>
       </div>
+
+      {/* Download Aplikasi Android (khusus akses web) */}
+      {!isInstalledApp && (
+        <div className="card-glass rounded-3xl p-5 space-y-3">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#E8F4FF] dark:bg-[#23335E] text-[#2B6CB0] dark:text-[#9CC8FF]">
+              <Smartphone className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="font-display text-base font-extrabold">Download Aplikasi Tugasin!</h2>
+              <p className="mt-0.5 text-xs text-[#6B759E] dark:text-[#9CA8CF]">
+                Pasang file APK di HP Android untuk akses cepat dan menambahkan 7 widget Tugasin! (Tugas Hari Ini, Deadline, Jadwal, Progres, Pomodoro, Aksi Cepat &amp; Streak) ke layar utama.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <a
+              href={APK_DOWNLOAD_URL}
+              download="Tugasin.apk"
+              rel="noopener noreferrer"
+              className="tugasin-press inline-flex items-center justify-center gap-2 rounded-2xl bg-[#76B5FC] px-4 py-2.5 text-xs font-extrabold text-[#182058] shadow-sm transition hover:brightness-95"
+            >
+              <Download className="h-4 w-4" />
+              Download Aplikasi Tugasin! (.apk)
+            </a>
+            <span className="text-[11px] font-semibold text-[#6B759E] dark:text-[#9CA8CF]">
+              Android 8.0+ • Mendukung Widget Layar Utama
+            </span>
+          </div>
+          <p className="text-[11px] leading-relaxed text-[#6B759E] dark:text-[#9CA8CF]">
+            Setelah file <span className="font-bold">Tugasin.apk</span> terunduh, buka untuk memasang dan izinkan instalasi dari browser bila diminta. Untuk menambahkan widget, tekan lama area kosong di layar utama HP → pilih <span className="font-bold">Widget</span> → cari <span className="font-bold">TUGASIN!</span>.
+          </p>
+        </div>
+      )}
     </div>
   );
 };

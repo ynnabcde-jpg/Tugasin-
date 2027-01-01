@@ -45,4 +45,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     // Capacitor Android bridge (disinkronkan saat menjalankan npx cap sync android)
     implementation(project(":capacitor-android"))
+    if (findProject(":capacitor-app") != null) {
+        implementation(project(":capacitor-app"))
+    }
 }
