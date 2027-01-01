@@ -1,0 +1,35 @@
+.tugasin-md .katex {
+  font-size: 1.06em;
+  line-height: 1.45;
+}
+
+.tugasin-md .katex-display {
+  margin: 0;
+  text-align: left;
+}
+
+.tugasin-math-display {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.4em 0.14em;
+  margin: 0.2em 0;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.tugasin-math-inline {
+  display: inline;
+}
+
+.tugasin-math-inline-scroll {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+  padding: 0.32em 0.1em;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
