@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'node:path';
 
 export default defineConfig({
+  base: '/Tugasin-/',
   plugins: [react()],
   resolve: {
     alias: {
@@ -10,6 +11,8 @@ export default defineConfig({
     },
   },
   build: {
+    outDir: 'docs',
+    emptyOutDir: true,
     target: 'es2020',
     sourcemap: false,
     rollupOptions: {
