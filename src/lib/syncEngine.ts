@@ -85,7 +85,7 @@ export async function flushSyncOutbox(): Promise<SyncResult> {
 
     try {
       const table = item.entity_name;
-      const body = { ...item.payload_json, user_id: authUser.id };
+      const body: Record<string, unknown> = { ...item.payload_json, user_id: authUser.id };
       if (table === 'profiles') body.id = authUser.id;
 
       if (item.operation === 'delete') {
