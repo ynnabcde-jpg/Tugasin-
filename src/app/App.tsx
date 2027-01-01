@@ -46,10 +46,17 @@ export const App: React.FC = () => {
     void initSession();
   }, [initSession]);
 
-  // Sinkronisasi route dari URL & tombol back browser (mendukung deep links Android)
+  // Sinkronisasi route dari URL & tombol back browser (mendukung subpath GitHub Pages & deep links Android)
   useEffect(() => {
     const syncFromUrl = () => {
-      const parsed = routeFromPath(window.location.pathname);
+      const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+      const rawPath = window.location.pathname;
+      const strippedPath =
+        base && (rawPath === base || rawPath.startsWith(`${base}/`))
+          ? rawPath.slice(base.length) || '/'
+          : rawPath || '/';
+      const appPath = strippedPath === '/index.html' ? '/' : strippedPath;
+      const parsed = routeFromPath(appPath);
       setRoute(parsed.route, parsed.param);
     };
     syncFromUrl();
