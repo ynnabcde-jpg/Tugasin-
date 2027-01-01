@@ -445,9 +445,9 @@ export const useDataStore = create<DataState>((set, get) => ({
     const uid = get().userId;
     if (!uid) return;
     const next: UserSettings = { ...get().settings, ...patch, id: uid, userId: uid, updatedAt: new Date().toISOString() };
-    await dbPut('settings', next);
-    await enqueueSync('settings', uid, 'upsert', next);
     set({ settings: next });
+    await dbPut('settings', next);
+    try { Promise.resolve(enqueueSync('settings', uid, 'upsert', next)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
     useUIStore.getState().applyAppearanceAndMotion(next);
     get().syncWidgets();
   },
@@ -467,9 +467,9 @@ export const useDataStore = create<DataState>((set, get) => ({
       idempotencyKey,
       createdAt: new Date().toISOString(),
     };
-    await dbPut('xpTransactions', tx);
-    await enqueueSync('xpTransactions', tx.id, 'upsert', tx);
     set((s) => ({ xpTransactions: [tx, ...s.xpTransactions] }));
+    await dbPut('xpTransactions', tx);
+    try { Promise.resolve(enqueueSync('xpTransactions', tx.id, 'upsert', tx)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
     return true;
   },
 
@@ -549,9 +549,9 @@ export const useDataStore = create<DataState>((set, get) => ({
           achievementId: def.id,
           unlockedAt: new Date().toISOString(),
         };
-        await dbPut('userAchievements', ua);
-        await enqueueSync('userAchievements', ua.id, 'upsert', ua);
         set((st) => ({ userAchievements: [...st.userAchievements, ua] }));
+        await dbPut('userAchievements', ua);
+        try { Promise.resolve(enqueueSync('userAchievements', ua.id, 'upsert', ua)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
         await get().awardXP('achievement', def.xpReward, `Badge terbuka: ${def.title}`, `ach:${s.userId}:${def.id}`, todayKey);
         useUIStore.getState().pushToast({
           title: `Badge Baru: ${def.title}`,
@@ -574,13 +574,13 @@ export const useDataStore = create<DataState>((set, get) => ({
       status: isOver ? 'overdue' : task.status,
       updatedAt: new Date().toISOString(),
     };
-    await dbPut('tasks', normalized);
-    await enqueueSync('tasks', normalized.id, 'upsert', normalized);
     set((s) => {
       const idx = s.tasks.findIndex((t) => t.id === normalized.id);
       const next = idx >= 0 ? s.tasks.map((t) => (t.id === normalized.id ? normalized : t)) : [normalized, ...s.tasks];
       return { tasks: next };
     });
+    await dbPut('tasks', normalized);
+    try { Promise.resolve(enqueueSync('tasks', normalized.id, 'upsert', normalized)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
     if (normalized.status === 'done') {
       await get().awardXP('task_completed', XP_RULES.TASK_COMPLETED, `Menyelesaikan tugas: ${normalized.title}`, `task:${normalized.id}`);
     }
@@ -588,9 +588,9 @@ export const useDataStore = create<DataState>((set, get) => ({
   },
 
   deleteTask: async (id) => {
-    await dbDelete('tasks', id);
-    await enqueueSync('tasks', id, 'delete', null);
     set((s) => ({ tasks: s.tasks.filter((t) => t.id !== id) }));
+    await dbDelete('tasks', id);
+    try { Promise.resolve(enqueueSync('tasks', id, 'delete', null)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
     get().syncWidgets();
   },
 
@@ -639,19 +639,19 @@ export const useDataStore = create<DataState>((set, get) => ({
     const uid = get().userId;
     if (!uid) return;
     const normalized: Subject = { ...subject, userId: uid, updatedAt: new Date().toISOString() };
-    await dbPut('subjects', normalized);
-    await enqueueSync('subjects', normalized.id, 'upsert', normalized);
     set((s) => {
       const exists = s.subjects.some((x) => x.id === normalized.id);
       return { subjects: exists ? s.subjects.map((x) => (x.id === normalized.id ? normalized : x)) : [...s.subjects, normalized] };
     });
+    await dbPut('subjects', normalized);
+    try { Promise.resolve(enqueueSync('subjects', normalized.id, 'upsert', normalized)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
     get().syncWidgets();
   },
 
   deleteSubject: async (id) => {
-    await dbDelete('subjects', id);
-    await enqueueSync('subjects', id, 'delete', null);
     set((s) => ({ subjects: s.subjects.filter((x) => x.id !== id) }));
+    await dbDelete('subjects', id);
+    try { Promise.resolve(enqueueSync('subjects', id, 'delete', null)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
     get().syncWidgets();
   },
 
@@ -682,8 +682,6 @@ export const useDataStore = create<DataState>((set, get) => ({
     const uid = get().userId;
     if (!uid) return;
     const normalized: CalendarEvent = { ...ev, userId: uid, updatedAt: new Date().toISOString() };
-    await dbPut('calendarEvents', normalized);
-    await enqueueSync('calendarEvents', normalized.id, 'upsert', normalized);
     set((s) => {
       const exists = s.calendarEvents.some((x) => x.id === normalized.id);
       return {
@@ -692,12 +690,14 @@ export const useDataStore = create<DataState>((set, get) => ({
           : [...s.calendarEvents, normalized],
       };
     });
+    await dbPut('calendarEvents', normalized);
+    try { Promise.resolve(enqueueSync('calendarEvents', normalized.id, 'upsert', normalized)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   deleteEvent: async (id) => {
-    await dbDelete('calendarEvents', id);
-    await enqueueSync('calendarEvents', id, 'delete', null);
     set((s) => ({ calendarEvents: s.calendarEvents.filter((x) => x.id !== id) }));
+    await dbDelete('calendarEvents', id);
+    try { Promise.resolve(enqueueSync('calendarEvents', id, 'delete', null)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   addNotification: async (n) => {
@@ -710,9 +710,9 @@ export const useDataStore = create<DataState>((set, get) => ({
       read: false,
       createdAt: new Date().toISOString(),
     };
-    await dbPut('notifications', item);
-    await enqueueSync('notifications', item.id, 'upsert', item);
     set((s) => ({ notifications: [item, ...s.notifications] }));
+    await dbPut('notifications', item);
+    try { Promise.resolve(enqueueSync('notifications', item.id, 'upsert', item)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
     if (get().settings.browserNotificationsEnabled) {
       showBrowserNotification(item.title, item.body);
     }
@@ -722,9 +722,9 @@ export const useDataStore = create<DataState>((set, get) => ({
     const existing = get().notifications.find((n) => n.id === id);
     if (!existing) return;
     const updated = { ...existing, read: true };
-    await dbPut('notifications', updated);
-    await enqueueSync('notifications', id, 'upsert', updated);
     set((s) => ({ notifications: s.notifications.map((n) => (n.id === id ? updated : n)) }));
+    await dbPut('notifications', updated);
+    try { Promise.resolve(enqueueSync('notifications', id, 'upsert', updated)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   markAllNotificationsRead: async () => {
@@ -734,9 +734,9 @@ export const useDataStore = create<DataState>((set, get) => ({
   },
 
   deleteNotification: async (id) => {
-    await dbDelete('notifications', id);
-    await enqueueSync('notifications', id, 'delete', null);
     set((s) => ({ notifications: s.notifications.filter((n) => n.id !== id) }));
+    await dbDelete('notifications', id);
+    try { Promise.resolve(enqueueSync('notifications', id, 'delete', null)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   logStudySession: async (sessionInput) => {
@@ -749,9 +749,9 @@ export const useDataStore = create<DataState>((set, get) => ({
       userId: uid,
       createdAt: new Date().toISOString(),
     };
-    await dbPut('studySessions', session);
-    await enqueueSync('studySessions', session.id, 'upsert', session);
     set((s) => ({ studySessions: [session, ...s.studySessions] }));
+    await dbPut('studySessions', session);
+    try { Promise.resolve(enqueueSync('studySessions', session.id, 'upsert', session)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
     if (session.validated && session.durationMinutes > 0) {
       const xp = Math.max(5, Math.floor(session.durationMinutes / 5) * XP_RULES.STUDY_PER_5_MIN) +
         (session.source === 'pomodoro' ? XP_RULES.POMODORO_BONUS : 0);
@@ -770,70 +770,70 @@ export const useDataStore = create<DataState>((set, get) => ({
     const uid = get().userId;
     if (!uid) return;
     const normalized: StudyGoal = { ...goal, userId: uid, updatedAt: new Date().toISOString() };
-    await dbPut('studyGoals', normalized);
-    await enqueueSync('studyGoals', normalized.id, 'upsert', normalized);
     set((s) => {
       const exists = s.studyGoals.some((x) => x.id === normalized.id);
       return { studyGoals: exists ? s.studyGoals.map((x) => (x.id === normalized.id ? normalized : x)) : [...s.studyGoals, normalized] };
     });
+    await dbPut('studyGoals', normalized);
+    try { Promise.resolve(enqueueSync('studyGoals', normalized.id, 'upsert', normalized)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   deleteStudyGoal: async (id) => {
-    await dbDelete('studyGoals', id);
-    await enqueueSync('studyGoals', id, 'delete', null);
     set((s) => ({ studyGoals: s.studyGoals.filter((x) => x.id !== id) }));
+    await dbDelete('studyGoals', id);
+    try { Promise.resolve(enqueueSync('studyGoals', id, 'delete', null)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   saveFolder: async (folder) => {
     const uid = get().userId;
     if (!uid) return;
     const normalized: Folder = { ...folder, userId: uid };
-    await dbPut('folders', normalized);
-    await enqueueSync('folders', normalized.id, 'upsert', normalized);
     set((s) => ({ folders: [...s.folders.filter((f) => f.id !== normalized.id), normalized] }));
+    await dbPut('folders', normalized);
+    try { Promise.resolve(enqueueSync('folders', normalized.id, 'upsert', normalized)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   deleteFolder: async (id) => {
-    await dbDelete('folders', id);
-    await enqueueSync('folders', id, 'delete', null);
     set((s) => ({ folders: s.folders.filter((f) => f.id !== id) }));
+    await dbDelete('folders', id);
+    try { Promise.resolve(enqueueSync('folders', id, 'delete', null)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   saveNote: async (note) => {
     const uid = get().userId;
     if (!uid) return;
     const normalized: Note = { ...note, userId: uid, updatedAt: new Date().toISOString() };
-    await dbPut('notes', normalized);
-    await enqueueSync('notes', normalized.id, 'upsert', normalized);
     set((s) => {
       const exists = s.notes.some((x) => x.id === normalized.id);
       const next = exists ? s.notes.map((x) => (x.id === normalized.id ? normalized : x)) : [normalized, ...s.notes];
       return { notes: next.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) };
     });
+    await dbPut('notes', normalized);
+    try { Promise.resolve(enqueueSync('notes', normalized.id, 'upsert', normalized)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   deleteNote: async (id) => {
-    await dbDelete('notes', id);
-    await enqueueSync('notes', id, 'delete', null);
     set((s) => ({ notes: s.notes.filter((x) => x.id !== id) }));
+    await dbDelete('notes', id);
+    try { Promise.resolve(enqueueSync('notes', id, 'delete', null)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   saveMaterial: async (mat) => {
     const uid = get().userId;
     if (!uid) return;
     const normalized: LearningMaterial = { ...mat, userId: uid, updatedAt: new Date().toISOString() };
-    await dbPut('materials', normalized);
-    await enqueueSync('materials', normalized.id, 'upsert', normalized);
     set((s) => {
       const exists = s.materials.some((x) => x.id === normalized.id);
       return { materials: exists ? s.materials.map((x) => (x.id === normalized.id ? normalized : x)) : [normalized, ...s.materials] };
     });
+    await dbPut('materials', normalized);
+    try { Promise.resolve(enqueueSync('materials', normalized.id, 'upsert', normalized)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   deleteMaterial: async (id) => {
-    await dbDelete('materials', id);
-    await enqueueSync('materials', id, 'delete', null);
     set((s) => ({ materials: s.materials.filter((x) => x.id !== id) }));
+    await dbDelete('materials', id);
+    try { Promise.resolve(enqueueSync('materials', id, 'delete', null)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   uploadAttachment: async (file, linkedType, linkedId) => {
@@ -855,9 +855,9 @@ export const useDataStore = create<DataState>((set, get) => ({
       updatedAt: now,
     };
     const db = await getDB();
+    set((s) => ({ attachments: [meta, ...s.attachments] }));
     await db.put('attachmentBlobs', { id: meta.id, blob: file, mimeType: meta.mimeType });
     await db.put('attachments', meta);
-    set((s) => ({ attachments: [meta, ...s.attachments] }));
     return meta;
   },
 
@@ -871,69 +871,69 @@ export const useDataStore = create<DataState>((set, get) => ({
     const existing = get().attachments.find((a) => a.id === id);
     if (!existing) return;
     const updated: AttachmentMeta = { ...existing, name: newName.trim() || existing.name, updatedAt: new Date().toISOString() };
-    await dbPut('attachments', updated);
     set((s) => ({ attachments: s.attachments.map((a) => (a.id === id ? updated : a)) }));
+    await dbPut('attachments', updated);
   },
 
   deleteAttachment: async (id) => {
+    set((s) => ({ attachments: s.attachments.filter((a) => a.id !== id) }));
     await dbDelete('attachments', id);
     await dbDelete('attachmentBlobs', id);
-    set((s) => ({ attachments: s.attachments.filter((a) => a.id !== id) }));
   },
 
   saveGroupProject: async (project) => {
     const uid = get().userId;
     if (!uid) return;
     const normalized: GroupProject = { ...project, userId: uid, updatedAt: new Date().toISOString() };
-    await dbPut('groupProjects', normalized);
-    await enqueueSync('groupProjects', normalized.id, 'upsert', normalized);
     set((s) => {
       const exists = s.groupProjects.some((x) => x.id === normalized.id);
       return { groupProjects: exists ? s.groupProjects.map((x) => (x.id === normalized.id ? normalized : x)) : [normalized, ...s.groupProjects] };
     });
+    await dbPut('groupProjects', normalized);
+    try { Promise.resolve(enqueueSync('groupProjects', normalized.id, 'upsert', normalized)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   deleteGroupProject: async (id) => {
-    await dbDelete('groupProjects', id);
-    await enqueueSync('groupProjects', id, 'delete', null);
     set((s) => ({ groupProjects: s.groupProjects.filter((x) => x.id !== id) }));
+    await dbDelete('groupProjects', id);
+    try { Promise.resolve(enqueueSync('groupProjects', id, 'delete', null)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   saveExam: async (exam) => {
     const uid = get().userId;
     if (!uid) return;
     const normalized: ExamSchedule = { ...exam, userId: uid, updatedAt: new Date().toISOString() };
-    await dbPut('exams', normalized);
-    await enqueueSync('exams', normalized.id, 'upsert', normalized);
     set((s) => {
       const exists = s.exams.some((x) => x.id === normalized.id);
       const next = exists ? s.exams.map((x) => (x.id === normalized.id ? normalized : x)) : [...s.exams, normalized];
       return { exams: next.sort((a, b) => a.date.localeCompare(b.date)) };
     });
+    await dbPut('exams', normalized);
+    try { Promise.resolve(enqueueSync('exams', normalized.id, 'upsert', normalized)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   deleteExam: async (id) => {
-    await dbDelete('exams', id);
-    await enqueueSync('exams', id, 'delete', null);
     set((s) => ({ exams: s.exams.filter((x) => x.id !== id) }));
+    await dbDelete('exams', id);
+    try { Promise.resolve(enqueueSync('exams', id, 'delete', null)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   saveFlashcard: async (card) => {
     const uid = get().userId;
     if (!uid) return;
     const normalized: Flashcard = { ...card, userId: uid, updatedAt: new Date().toISOString() };
-    await dbPut('flashcards', normalized);
-    await enqueueSync('flashcards', normalized.id, 'upsert', normalized);
     set((s) => {
       const exists = s.flashcards.some((x) => x.id === normalized.id);
       return { flashcards: exists ? s.flashcards.map((x) => (x.id === normalized.id ? normalized : x)) : [normalized, ...s.flashcards] };
     });
+    await dbPut('flashcards', normalized);
+    try { Promise.resolve(enqueueSync('flashcards', normalized.id, 'upsert', normalized)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   deleteFlashcard: async (id) => {
-    await dbDelete('flashcards', id);
-    await enqueueSync('flashcards', id, 'delete', null);
     set((s) => ({ flashcards: s.flashcards.filter((x) => x.id !== id) }));
+    await dbDelete('flashcards', id);
+    try { Promise.resolve(enqueueSync('flashcards', id, 'delete', null)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   reviewFlashcard: async (id, remembered) => {
@@ -963,27 +963,27 @@ export const useDataStore = create<DataState>((set, get) => ({
     const uid = get().userId;
     if (!uid) return;
     const normalized: Quiz = { ...quiz, userId: uid, updatedAt: new Date().toISOString() };
-    await dbPut('quizzes', normalized);
-    await enqueueSync('quizzes', normalized.id, 'upsert', normalized);
     set((s) => {
       const exists = s.quizzes.some((x) => x.id === normalized.id);
       return { quizzes: exists ? s.quizzes.map((x) => (x.id === normalized.id ? normalized : x)) : [normalized, ...s.quizzes] };
     });
+    await dbPut('quizzes', normalized);
+    try { Promise.resolve(enqueueSync('quizzes', normalized.id, 'upsert', normalized)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   deleteQuiz: async (id) => {
-    await dbDelete('quizzes', id);
-    await enqueueSync('quizzes', id, 'delete', null);
     set((s) => ({ quizzes: s.quizzes.filter((x) => x.id !== id) }));
+    await dbDelete('quizzes', id);
+    try { Promise.resolve(enqueueSync('quizzes', id, 'delete', null)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   recordQuizAttempt: async (attempt) => {
     const uid = get().userId;
     if (!uid) return;
     const normalized: QuizAttempt = { ...attempt, userId: uid };
-    await dbPut('quizAttempts', normalized);
-    await enqueueSync('quizAttempts', normalized.id, 'upsert', normalized);
     set((s) => ({ quizAttempts: [normalized, ...s.quizAttempts] }));
+    await dbPut('quizAttempts', normalized);
+    try { Promise.resolve(enqueueSync('quizAttempts', normalized.id, 'upsert', normalized)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
     const todayKey = toDateKey(new Date(), get().settings.timezone);
     await get().awardXP(
       'quiz_completed',
@@ -1012,9 +1012,9 @@ export const useDataStore = create<DataState>((set, get) => ({
       reason,
       createdAt: new Date().toISOString(),
     };
-    await dbPut('streakFreezes', freeze);
-    await enqueueSync('streakFreezes', freeze.id, 'upsert', freeze);
     set((st) => ({ streakFreezes: [freeze, ...st.streakFreezes] }));
+    await dbPut('streakFreezes', freeze);
+    try { Promise.resolve(enqueueSync('streakFreezes', freeze.id, 'upsert', freeze)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
     get().syncWidgets();
     return { ok: true, message: `Streak Freeze aktif untuk ${dateKey}.` };
   },
@@ -1023,25 +1023,25 @@ export const useDataStore = create<DataState>((set, get) => ({
     const uid = get().userId;
     if (!uid) return;
     const normalized: AIConversation = { ...conv, userId: uid, updatedAt: new Date().toISOString() };
-    await dbPut('aiConversations', normalized);
-    await enqueueSync('aiConversations', normalized.id, 'upsert', normalized);
     set((s) => {
       const exists = s.aiConversations.some((x) => x.id === normalized.id);
       const next = exists ? s.aiConversations.map((x) => (x.id === normalized.id ? normalized : x)) : [normalized, ...s.aiConversations];
       return { aiConversations: next.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) };
     });
+    await dbPut('aiConversations', normalized);
+    try { Promise.resolve(enqueueSync('aiConversations', normalized.id, 'upsert', normalized)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   deleteAIConversation: async (id) => {
     const msgs = get().aiMessagesByConv[id] ?? [];
     for (const m of msgs) await dbDelete('aiMessages', m.id);
-    await dbDelete('aiConversations', id);
-    await enqueueSync('aiConversations', id, 'delete', null);
     set((s) => {
       const copy = { ...s.aiMessagesByConv };
       delete copy[id];
       return { aiConversations: s.aiConversations.filter((c) => c.id !== id), aiMessagesByConv: copy };
     });
+    await dbDelete('aiConversations', id);
+    try { Promise.resolve(enqueueSync('aiConversations', id, 'delete', null)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   clearAllAIHistory: async () => {
@@ -1050,14 +1050,14 @@ export const useDataStore = create<DataState>((set, get) => ({
   },
 
   saveAIMessage: async (msg) => {
-    await dbPut('aiMessages', msg);
-    await enqueueSync('aiMessages', msg.id, 'upsert', msg);
     set((s) => {
       const existing = s.aiMessagesByConv[msg.conversationId] ?? [];
       const has = existing.some((m) => m.id === msg.id);
       const next = has ? existing.map((m) => (m.id === msg.id ? msg : m)) : [...existing, msg];
       return { aiMessagesByConv: { ...s.aiMessagesByConv, [msg.conversationId]: next } };
     });
+    await dbPut('aiMessages', msg);
+    try { Promise.resolve(enqueueSync('aiMessages', msg.id, 'upsert', msg)).catch((__err) => console.warn('[TUGASIN] sync tertunda:', __err)); } catch (__err) { console.warn('[TUGASIN] sync tertunda:', __err); }
   },
 
   buildBackupPayload: () => {
