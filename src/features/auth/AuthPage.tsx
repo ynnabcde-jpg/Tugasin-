@@ -88,9 +88,9 @@ export const AuthPage: React.FC = () => {
         >
           <div className="inline-flex flex-col items-center lg:items-start">
             <img
-              src={`${import.meta.env.BASE_URL}logo/tugasin-logo-square.png`}
+              src="https://cdn.phototourl.com/anon/2027-01-01-b8d50ccd-4b83-4a4f-809b-a20361865ebd.png"
               alt="Logo resmi TUGASIN!"
-              className="tugasin-float w-32 h-32 sm:w-40 sm:h-40 object-contain drop-shadow-md"
+              className="tugasin-float w-auto h-32 w-auto sm:h-40 object-contain drop-shadow-md max-w-[240px]" referrerPolicy="no-referrer" decoding="async" onError={(e) => { const img = e.currentTarget; if (img.dataset.fallback) return; img.dataset.fallback = '1'; img.src = `${import.meta.env.BASE_URL}logo/tugasin-logo-square.png`; }}
             />
             <h1 className="mt-3 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#182058] dark:text-[#E8ECFA]">
               Tugasin<span className="text-[#F2B34E]">!</span>
