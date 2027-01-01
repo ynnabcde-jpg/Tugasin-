@@ -26,3 +26,5 @@ android/local.properties
 .DS_Store
 Thumbs.db
 .env.local
+.tugasin-festive-backup-*/
+.env.*.local

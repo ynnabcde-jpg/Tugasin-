@@ -4,6 +4,7 @@ import { App } from './app/App';
 import { ErrorBoundary } from './app/ErrorBoundary';
 import './styles/index.css';
 import './styles/motion.css';
+import './features/festive/festive.css';
 
 // Registrasi Service Worker PWA (mendukung subpath GitHub Pages)
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

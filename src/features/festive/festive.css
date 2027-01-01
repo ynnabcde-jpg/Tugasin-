@@ -1,0 +1,521 @@
+/* =====================================================================
+   TUGASIN! Dynamic Festive Seasonal Theming System
+   Playful Kawaii Gamified UI — Sky Blue & Lavender Pastel Edition
+   GPU-friendly animations using transform & opacity only.
+   ===================================================================== */
+
+:root {
+  --festive-bg-1: #eef6ff;
+  --festive-bg-2: #f3eeff;
+  --festive-bg-3: #fff9fe;
+  --festive-surface: rgba(255, 255, 255, 0.88);
+  --festive-surface-soft: rgba(241, 246, 255, 0.82);
+  --festive-border: #dbeafe;
+  --festive-accent: #60a5fa;
+  --festive-accent-strong: #2563eb;
+  --festive-accent-soft: #e0efff;
+  --festive-accent-contrast: #ffffff;
+  --festive-secondary: #a78bfa;
+  --festive-tertiary: #f9a8d4;
+  --festive-text: #1e293b;
+  --festive-text-muted: #5b6b82;
+  --festive-glow: rgba(96, 165, 250, 0.25);
+  --festive-px: 0px;
+  --festive-py: 0px;
+  --festive-speed-mult: 1;
+}
+
+html[data-festive-intensity="low"] { --festive-speed-mult: 1.4; }
+html[data-festive-intensity="normal"] { --festive-speed-mult: 1; }
+html[data-festive-intensity="high"] { --festive-speed-mult: 0.78; }
+
+html,
+body {
+  background: linear-gradient(155deg, var(--festive-bg-1) 0%, var(--festive-bg-2) 55%, var(--festive-bg-3) 100%) fixed !important;
+  color: var(--festive-text);
+  transition: background 0.45s ease, color 0.3s ease;
+}
+
+/* Pastikan identitas pastel tetap konsisten meski ada utilitas dark lama */
+html[data-festive-theme] #root {
+  min-height: 100dvh;
+  background: transparent;
+  position: relative;
+}
+
+/* Pola motif halus khusus tema tertentu */
+html[data-festive-theme="kartini-day"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.08;
+  background-image:
+    radial-gradient(circle at 20px 20px, #d8aa49 2px, transparent 2.5px),
+    radial-gradient(circle at 4px 4px, #dc7fa4 1.6px, transparent 2px);
+  background-size: 40px 40px;
+}
+
+html[data-festive-theme="ramadan"][data-festive-dark-surface="true"] body::before,
+html[data-festive-theme="eid-al-fitr"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.06;
+  background-image:
+    linear-gradient(45deg, var(--festive-tertiary) 1px, transparent 1px),
+    linear-gradient(-45deg, var(--festive-accent) 1px, transparent 1px);
+  background-size: 38px 38px;
+}
+
+/* Penyesuaian kontras permukaan pada Ramadan Malam */
+html[data-festive-dark-surface="true"] header,
+html[data-festive-dark-surface="true"] nav,
+html[data-festive-dark-surface="true"] .festive-glass-card,
+html[data-festive-dark-surface="true"] main section,
+html[data-festive-dark-surface="true"] [class*="bg-white"] {
+  background-color: var(--festive-surface) !important;
+  border-color: var(--festive-border) !important;
+  color: var(--festive-text) !important;
+}
+html[data-festive-dark-surface="true"] [class*="text-slate-9"],
+html[data-festive-dark-surface="true"] [class*="text-slate-8"],
+html[data-festive-dark-surface="true"] [class*="text-slate-7"],
+html[data-festive-dark-surface="true"] [class*="text-gray-9"],
+html[data-festive-dark-surface="true"] [class*="text-gray-8"] {
+  color: #eef1ff !important;
+}
+html[data-festive-dark-surface="true"] [class*="text-slate-6"],
+html[data-festive-dark-surface="true"] [class*="text-slate-5"],
+html[data-festive-dark-surface="true"] [class*="text-gray-6"],
+html[data-festive-dark-surface="true"] [class*="text-gray-5"] {
+  color: #c2cae8 !important;
+}
+html[data-festive-dark-surface="true"] input,
+html[data-festive-dark-surface="true"] select,
+html[data-festive-dark-surface="true"] textarea {
+  background-color: rgba(25, 34, 61, 0.92) !important;
+  color: #f2f4ff !important;
+  border-color: var(--festive-border) !important;
+}
+
+/* Integrasi halus pada Header, Navigation & Task Cards */
+header {
+  background: var(--festive-surface) !important;
+  border-bottom-color: var(--festive-border) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+html[data-festive-theme] nav a[aria-current="page"],
+html[data-festive-theme] nav button[aria-current="page"],
+html[data-festive-theme] nav .active {
+  color: var(--festive-accent-strong) !important;
+}
+
+/* Aksentuasi tombol utama & badge tanpa merusak layout */
+.festive-btn-primary {
+  background: linear-gradient(135deg, var(--festive-accent) 0%, var(--festive-accent-strong) 100%);
+  color: var(--festive-accent-contrast);
+  border: none;
+  border-radius: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px var(--festive-glow);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+}
+.festive-btn-primary:hover { transform: translateY(-1px) scale(1.01); }
+.festive-btn-primary:active { transform: scale(0.97); }
+
+.festive-btn-soft {
+  background: var(--festive-accent-soft);
+  color: var(--festive-accent-strong);
+  border: 1px solid var(--festive-border);
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+.festive-btn-soft:hover { transform: translateY(-1px); }
+
+.festive-glass-card {
+  background: var(--festive-surface);
+  border: 1.5px solid var(--festive-border);
+  border-radius: 22px;
+  box-shadow: 0 10px 28px rgba(30, 41, 59, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.45) inset;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--festive-text);
+}
+
+/* Sembunyikan dekorasi bila dimatikan */
+html[data-festive-decor="off"] .festive-ambient-layer,
+html[data-festive-decor="off"] .festive-header-ornament {
+  display: none !important;
+}
+
+/* Overlay dekorasi global (tidak pernah menghalangi sentuhan/klik) */
+.festive-ambient-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+
+.festive-parallax-group {
+  position: absolute;
+  inset: -12px;
+  transform: translate3d(var(--festive-px), var(--festive-py), 0);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.festive-header-ornament {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.78;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.festive-header-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: var(--festive-accent-soft);
+  color: var(--festive-accent-strong);
+  border: 1px solid var(--festive-border);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.festive-header-trigger:hover { transform: scale(1.08); }
+
+/* ================= 15+ GLOBAL REUSABLE ANIMATIONS ================= */
+
+@keyframes festiveFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}
+
+@keyframes festiveSway {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(7deg); }
+}
+
+@keyframes festiveFall {
+  0% { transform: translate3d(0, -12vh, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.92; }
+  85% { opacity: 0.85; }
+  100% { transform: translate3d(var(--drift-x, 22px), 108vh, 0) rotate(320deg); opacity: 0; }
+}
+
+@keyframes festiveConfetti {
+  0% { transform: translate3d(0, -12vh, 0) rotateZ(0deg) rotateY(0deg); opacity: 0; }
+  10% { opacity: 0.95; }
+  88% { opacity: 0.85; }
+  100% { transform: translate3d(var(--drift-x, 30px), 108vh, 0) rotateZ(540deg) rotateY(360deg); opacity: 0; }
+}
+
+@keyframes festiveSnow {
+  0% { transform: translate3d(0, -8vh, 0); opacity: 0; }
+  15% { opacity: 0.9; }
+  50% { transform: translate3d(var(--drift-x, 18px), 52vh, 0); }
+  85% { opacity: 0.82; }
+  100% { transform: translate3d(calc(var(--drift-x, 18px) * -0.5), 108vh, 0); opacity: 0; }
+}
+
+@keyframes festiveSparkle {
+  0%, 100% { transform: scale(0.72) rotate(0deg); opacity: 0.35; }
+  50% { transform: scale(1.18) rotate(18deg); opacity: 1; }
+}
+
+@keyframes festiveTwinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 0.98; transform: scale(1.15); }
+}
+
+@keyframes festiveGlow {
+  0%, 100% { opacity: 0.45; transform: scale(0.96); }
+  50% { opacity: 0.85; transform: scale(1.06); }
+}
+
+@keyframes festiveFade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes festivePop {
+  0% { opacity: 0; transform: scale(0.84) translateY(10px); }
+  65% { opacity: 1; transform: scale(1.04) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes festiveSpring {
+  0% { transform: scale(0.92); }
+  55% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+@keyframes festiveCloud {
+  0% { transform: translate3d(-18vw, 0, 0); }
+  100% { transform: translate3d(118vw, 0, 0); }
+}
+
+@keyframes festiveFirework {
+  0% { transform: scale(0.15); opacity: 0; }
+  35% { transform: scale(0.92); opacity: 0.92; }
+  75% { transform: scale(1.22); opacity: 0.45; }
+  100% { transform: scale(1.38); opacity: 0; }
+}
+
+@keyframes festiveWave {
+  0%, 100% { transform: rotate(-3deg) scaleX(1); }
+  50% { transform: rotate(3deg) scaleX(0.96); }
+}
+
+@keyframes festiveGlide {
+  0% { transform: translate3d(-140px, 0, 0) scale(0.92); opacity: 0; }
+  10% { opacity: 0.95; }
+  50% { transform: translate3d(52vw, 10px, 0) scale(0.96); opacity: 0.95; }
+  90% { opacity: 0.95; }
+  100% { transform: translate3d(112vw, -4px, 0) scale(0.92); opacity: 0; }
+}
+
+@keyframes festiveFlap {
+  0%, 100% { transform: translate3d(0, 0, 0) scaleY(1); }
+  25% { transform: translate3d(8px, -10px, 0) scaleY(0.84); }
+  50% { transform: translate3d(18px, 2px, 0) scaleY(1.04); }
+  75% { transform: translate3d(8px, -6px, 0) scaleY(0.88); }
+}
+
+@keyframes festiveBook {
+  0%, 100% { transform: perspective(300px) rotateY(0deg); }
+  50% { transform: perspective(300px) rotateY(10deg) translateY(-3px); }
+}
+
+@keyframes festiveBurst {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  100% { transform: translate3d(var(--bx, 0px), var(--by, -120px), 0) rotate(260deg) scale(0.4); opacity: 0; }
+}
+
+@keyframes festiveThemeVeil {
+  0% { opacity: 0; }
+  35% { opacity: 0.55; }
+  100% { opacity: 0; }
+}
+
+.festive-anim-float { animation: festiveFloat calc(4.2s * var(--festive-speed-mult)) ease-in-out infinite; }
+.festive-anim-sway { transform-origin: top center; animation: festiveSway calc(3.8s * var(--festive-speed-mult)) ease-in-out infinite; }
+.festive-anim-fall { animation: festiveFall calc(9.5s * var(--festive-speed-mult)) linear infinite; }
+.festive-anim-confetti { animation: festiveConfetti calc(8s * var(--festive-speed-mult)) linear infinite; }
+.festive-anim-snow { animation: festiveSnow calc(11s * var(--festive-speed-mult)) linear infinite; }
+.festive-anim-sparkle { animation: festiveSparkle calc(2.8s * var(--festive-speed-mult)) ease-in-out infinite; }
+.festive-anim-twinkle { animation: festiveTwinkle calc(3.2s * var(--festive-speed-mult)) ease-in-out infinite; }
+.festive-anim-glow { animation: festiveGlow calc(4.8s * var(--festive-speed-mult)) ease-in-out infinite; }
+.festive-anim-fade { animation: festiveFade 0.45s ease both; }
+.festive-anim-pop { animation: festivePop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.festive-anim-spring { animation: festiveSpring 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.festive-anim-cloud { animation: festiveCloud calc(34s * var(--festive-speed-mult)) linear infinite; }
+.festive-anim-firework { animation: festiveFirework calc(4.5s * var(--festive-speed-mult)) ease-out infinite; }
+.festive-anim-wave { transform-origin: left center; animation: festiveWave calc(3.4s * var(--festive-speed-mult)) ease-in-out infinite; }
+.festive-anim-glide { animation: festiveGlide calc(22s * var(--festive-speed-mult)) linear infinite; }
+.festive-anim-flap { animation: festiveFlap calc(4.6s * var(--festive-speed-mult)) ease-in-out infinite; }
+.festive-anim-book { animation: festiveBook calc(4.2s * var(--festive-speed-mult)) ease-in-out infinite; }
+
+.festive-theme-veil {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9990;
+  background: radial-gradient(circle at 50% 40%, var(--festive-accent-soft), var(--festive-bg-2));
+  animation: festiveThemeVeil 0.48s ease forwards;
+}
+
+/* Matikan atau kurangi animasi saat Reduced Motion aktif */
+html[data-festive-motion="off"] .festive-ambient-layer *,
+html[data-festive-motion="off"] .festive-anim-float,
+html[data-festive-motion="off"] .festive-anim-sway,
+html[data-festive-motion="off"] .festive-anim-fall,
+html[data-festive-motion="off"] .festive-anim-confetti,
+html[data-festive-motion="off"] .festive-anim-snow,
+html[data-festive-motion="off"] .festive-anim-sparkle,
+html[data-festive-motion="off"] .festive-anim-twinkle,
+html[data-festive-motion="off"] .festive-anim-glow,
+html[data-festive-motion="off"] .festive-anim-cloud,
+html[data-festive-motion="off"] .festive-anim-firework,
+html[data-festive-motion="off"] .festive-anim-wave,
+html[data-festive-motion="off"] .festive-anim-glide,
+html[data-festive-motion="off"] .festive-anim-flap,
+html[data-festive-motion="off"] .festive-anim-book {
+  animation: none !important;
+}
+
+html[data-festive-motion="reduced"] .festive-anim-fall,
+html[data-festive-motion="reduced"] .festive-anim-confetti,
+html[data-festive-motion="reduced"] .festive-anim-snow,
+html[data-festive-motion="reduced"] .festive-anim-glide,
+html[data-festive-motion="reduced"] .festive-anim-firework,
+html[data-festive-motion="reduced"] .festive-anim-cloud {
+  animation: none !important;
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-festive-motion="reduced"] .festive-parallax-group {
+    transform: none !important;
+  }
+}
+
+/* Modal & Sheet */
+.festive-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9950;
+  background: rgba(15, 23, 42, 0.46);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.festive-modal-card {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #1e293b;
+  border-radius: 24px;
+  border: 1.5px solid var(--festive-border);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+  padding: 20px;
+  animation: festivePop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+html[data-festive-dark-surface="true"] .festive-modal-card {
+  background: #1f2b4b;
+  color: #f2f4ff;
+  border-color: rgba(196, 181, 253, 0.32);
+}
+
+.festive-modal-card::-webkit-scrollbar { width: 6px; }
+.festive-modal-card::-webkit-scrollbar-thumb { background: var(--festive-border); border-radius: 9999px; }
+
+/* Radio Picker Sheet (serasi dengan screenshot Pengaturan Tugasin!) */
+.festive-picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1.5px solid transparent;
+  background: rgba(248, 250, 252, 0.85);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.18s ease, background 0.18s ease;
+}
+html[data-festive-dark-surface="true"] .festive-picker-row {
+  background: rgba(45, 58, 96, 0.72);
+}
+.festive-picker-row:hover {
+  border-color: var(--festive-accent);
+  background: var(--festive-accent-soft);
+}
+.festive-picker-row.is-selected {
+  border-color: var(--festive-accent-strong);
+  background: var(--festive-accent-soft);
+}
+
+/* Preview Floating Bar */
+.festive-preview-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 76px;
+  transform: translateX(-50%);
+  z-index: 9920;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: min(94vw, 520px);
+  padding: 10px 14px;
+  border-radius: 9999px;
+  background: var(--festive-surface);
+  color: var(--festive-text);
+  border: 2px solid var(--festive-accent);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
+  backdrop-filter: blur(14px);
+}
+
+/* Toast Notifikasi Event */
+.festive-toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9960;
+  width: min(92vw, 420px);
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--festive-surface);
+  color: var(--festive-text);
+  border: 1.5px solid var(--festive-accent);
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.16);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: festivePop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Splash / Loading Theme Hook */
+#root:empty::before {
+  content: "TUGASIN!";
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+  color: var(--festive-accent-strong);
+  background: linear-gradient(155deg, var(--festive-bg-1), var(--festive-bg-2));
+}
+
+@media (max-width: 640px) {
+  .festive-modal-card {
+    max-height: 86dvh;
+    padding: 16px;
+    border-radius: 22px;
+  }
+  .festive-preview-bar {
+    bottom: 82px;
+    border-radius: 20px;
+    padding: 10px 12px;
+  }
+}
+
+/* Desktop scrollbar & smooth spacing */
+@media (min-width: 768px) {
+  .festive-preview-bar {
+    bottom: 24px;
+  }
+}

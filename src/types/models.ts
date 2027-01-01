@@ -1,3 +1,4 @@
+import type { FestiveModeSelection } from '../features/festive/types';
 export type AppRoute =
   | 'dashboard'
   | 'tasks'
@@ -480,7 +481,7 @@ export interface SyncQueueItem {
 }
 
 export type AccentTheme = 'blue' | 'lavender' | 'peach' | 'mint';
-export type ThemeMode = 'light' | 'dark' | 'system';
+export type ThemeMode = FestiveModeSelection | 'light' | 'dark' | 'system';
 export type FontSizeOption = 'small' | 'medium' | 'large';
 export type MotionIntensity = 'soft' | 'normal' | 'playful';
 

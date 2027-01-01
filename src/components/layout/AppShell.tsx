@@ -17,6 +17,7 @@ import { NavIcon } from './NavIcon';
 import { SyncStatusBadge } from './SyncStatusBadge';
 import { GlobalSearchModal } from './GlobalSearchModal';
 import type { AppRoute } from '@/types/models';
+import { FestiveHeaderOrnament, FestiveHeaderTriggerIcon } from '../../features/festive';
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const route = useUIStore((s) => s.route);
@@ -149,9 +150,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             >
               <div className="flex items-center justify-between px-4 py-4 border-b border-[#EBF0FC] dark:border-[#2A3459]">
                 <Logo size={36} withText />
-                <button type="button" onClick={() => setSidebarOpen(false)} aria-label="Tutup menu" className="rounded-xl p-1.5 hover:bg-[#EFF4FF] dark:hover:bg-[#273054]">
-                  <X className="h-5 w-5" />
-                </button>
+                <button type="button" className="festive-header-trigger" aria-label="Pilih Tema Perayaan" title="Tema Perayaan & Kalender Event" onClick={() => window.__TUGASIN_FESTIVE__?.openQuickSwitcher()}><FestiveHeaderTriggerIcon /></button>
               </div>
               <div className="flex-1 overflow-y-auto">{renderSidebarLinks()}</div>
               <div className="border-t border-[#EBF0FC] dark:border-[#2A3459] p-3">
@@ -235,7 +234,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               )}
             </button>
           </div>
-        </header>
+        
+      <FestiveHeaderOrnament />
+    </header>
 
         <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8 min-w-0">
           {children}

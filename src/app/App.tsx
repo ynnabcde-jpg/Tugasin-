@@ -28,6 +28,7 @@ import { AIAssistantPage } from '@/features/ai-assistant/AIAssistantPage';
 import { NotificationsPage } from '@/features/notifications/NotificationsPage';
 import { ProfilePage } from '@/features/settings/ProfilePage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
+import { FestiveRoot } from '../features/festive';
 
 export const App: React.FC = () => {
   const status = useAuthStore((s) => s.status);
@@ -125,6 +126,8 @@ export const App: React.FC = () => {
           </AnimatePresence>
         </AppShell>
       )}
+    
+      <FestiveRoot />
     </MotionConfig>
   );
 };
