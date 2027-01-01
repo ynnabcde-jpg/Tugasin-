@@ -14,7 +14,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
       return (
         <div className="min-h-screen flex items-center justify-center bg-[#FDFCFD] p-6 text-center text-[#182058]">
           <div className="max-w-md rounded-3xl border border-[#DCE4FA] bg-white p-8 shadow-soft space-y-3">
-            <img src="/logo/tugasin-logo-square.png" alt="Logo TUGASIN!" className="w-16 h-16 mx-auto object-contain" />
+            <img src={`${import.meta.env.BASE_URL}logo/tugasin-logo-square.png`} alt="Logo TUGASIN!" className="w-16 h-16 mx-auto object-contain" />
             <h1 className="font-display text-xl font-extrabold">Ada sedikit kendala</h1>
             <p className="text-xs text-[#5A648E]">{this.state.message}</p>
             <button

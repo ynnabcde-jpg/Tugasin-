@@ -8,7 +8,7 @@ export const Logo: React.FC<{
 }> = ({ size = 40, withText = false, withTagline = false, className = '' }) => (
   <div className={`inline-flex items-center gap-2.5 ${className}`}>
     <img
-      src="/logo/tugasin-logo-square.png"
+      src={`${import.meta.env.BASE_URL}logo/tugasin-logo-square.png`}
       alt="Logo resmi TUGASIN!"
       width={size}
       height={size}

@@ -5,12 +5,12 @@ const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
 const PRECACHE_URLS = [
   '/',
-  '/index.html',
-  '/offline.html',
-  '/manifest.json',
-  '/logo/tugasin-logo-square.png',
-  '/icons/icon-192x192.png',
-  '/icons/icon-512x512.png',
+  '/Tugasin-/index.html',
+  '/Tugasin-/offline.html',
+  '/Tugasin-/manifest.json',
+  '/Tugasin-/logo/tugasin-logo-square.png',
+  '/Tugasin-/icons/icon-192x192.png',
+  '/Tugasin-/icons/icon-512x512.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -57,8 +57,8 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match('/index.html');
-          return cached || caches.match('/offline.html');
+          const cached = await caches.match('/Tugasin-/index.html');
+          return cached || caches.match('/Tugasin-/offline.html');
         })
     );
     return;

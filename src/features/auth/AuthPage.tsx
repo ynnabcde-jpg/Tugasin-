@@ -79,7 +79,7 @@ export const AuthPage: React.FC = () => {
         >
           <div className="inline-flex flex-col items-center lg:items-start">
             <img
-              src="/logo/tugasin-logo-square.png"
+              src={`${import.meta.env.BASE_URL}logo/tugasin-logo-square.png`}
               alt="Logo resmi TUGASIN!"
               className="tugasin-float w-32 h-32 sm:w-40 sm:h-40 object-contain drop-shadow-md"
             />

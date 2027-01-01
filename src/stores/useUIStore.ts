@@ -92,7 +92,7 @@ export const useUIStore = create<UIState>((set, get) => ({
     if (typeof window !== 'undefined') {
       const targetPath = route === 'dashboard' ? '/' : param ? `/${route}/${param}` : `/${route}`;
       if (window.location.pathname !== targetPath) {
-        window.history.pushState({ route, param }, '', targetPath);
+        window.history.pushState({ route, param }, '', ((p: string) => { const b = import.meta.env.BASE_URL.replace(/\/+$/, ''); const n = p.startsWith('/') ? p : '/' + p; return b && (n === b || n.startsWith(b + '/')) ? n : b + n; })(targetPath));
       }
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
