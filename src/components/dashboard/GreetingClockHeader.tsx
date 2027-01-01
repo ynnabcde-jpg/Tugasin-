@@ -658,7 +658,7 @@ export const GreetingClockHeader: React.FC<GreetingClockHeaderProps> = ({
   return (
     <section
       aria-label="Ucapan dan Jam Realtime"
-      className="relative z-30 rounded-[22px] border border-white/80 bg-white/70 p-2.5 shadow-[0_8px_28px_-14px_rgba(61,90,153,0.28)] backdrop-blur-md sm:p-4"
+      className="relative z-30 rounded-[22px] border border-white/80 bg-white/70 p-2.5 shadow-[0_8px_28px_-14px_rgba(var(--tg-accent-rgb, 61, 90, 153), 0.24)] backdrop-blur-md sm:p-4"
     >
       {/* Latar ambient lembut yang tidak memotong popover */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[22px]">
@@ -715,7 +715,7 @@ export const GreetingClockHeader: React.FC<GreetingClockHeaderProps> = ({
           {/* Baris aksi & info mikro hemat ruang */}
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             {activeEventLabel && (
-              <span className="inline-flex max-w-[130px] items-center gap-1 truncate rounded-full bg-white/85 px-2 py-0.5 text-[9.5px] font-bold text-indigo-600 ring-1 ring-indigo-200/70 sm:max-w-[200px] sm:text-[10.5px]">
+              <span className="inline-flex max-w-[130px] items-center gap-1 truncate rounded-full bg-white/85 px-2 py-0.5 text-[9.5px] font-bold text-[var(--tg-accent-strong,#4A78D4)] ring-1 ring-[var(--tg-accent-border,#CADBFB)] sm:max-w-[200px] sm:text-[10.5px]">
                 <Sparkles className="h-2.5 w-2.5 shrink-0" />
                 <span className="truncate">{activeEventLabel}</span>
               </span>
@@ -757,7 +757,7 @@ export const GreetingClockHeader: React.FC<GreetingClockHeaderProps> = ({
 
         {/* Kanan: Jam Hidup Smooth Realtime (WIB / WITA / WIT) */}
         <div ref={popoverRef} className="relative w-[112px] shrink-0 sm:w-[148px]">
-          <div className="relative rounded-2xl border border-white/90 bg-gradient-to-br from-white/92 via-white/80 to-sky-50/75 px-2 py-2 shadow-[0_6px_18px_-10px_rgba(61,90,153,0.35)] sm:px-3 sm:py-2.5">
+          <div className="relative rounded-2xl border border-white/90 bg-gradient-to-br from-white/92 via-white/80 to-[var(--tg-accent-softer,#F5F8FE)] px-2 py-2 shadow-[0_6px_18px_-10px_rgba(var(--tg-accent-rgb, 61, 90, 153), 0.28)] sm:px-3 sm:py-2.5">
             {/* Baris atas: indikator live + fase + tombol pilih zona waktu */}
             <div className="flex items-center justify-between gap-1">
               <span className="inline-flex items-center gap-1 text-[8.5px] font-extrabold tracking-wider text-slate-400 sm:text-[9.5px]">
@@ -781,7 +781,7 @@ export const GreetingClockHeader: React.FC<GreetingClockHeaderProps> = ({
                 onClick={() => setTzOpen((v) => !v)}
                 aria-label="Pilih zona waktu"
                 aria-expanded={tzOpen}
-                className="rounded-md bg-sky-100/80 px-1.5 py-0.5 text-[8.5px] font-extrabold leading-none text-[var(--color-primary,#4A78D4)] ring-1 ring-sky-200/70 transition hover:bg-sky-200/70 active:scale-95 sm:text-[9.5px]"
+                className="rounded-md bg-[var(--tg-accent-soft,#EAF1FD)] px-1.5 py-0.5 text-[8.5px] font-extrabold leading-none text-[var(--color-primary,#4A78D4)] ring-1 ring-[var(--tg-accent-border,#CADBFB)] transition hover:bg-[var(--tg-accent-border,#CADBFB)] active:scale-95 sm:text-[9.5px]"
               >
                 {zoneMeta.abbr}
               </button>
@@ -820,12 +820,12 @@ export const GreetingClockHeader: React.FC<GreetingClockHeaderProps> = ({
                 style={{
                   transform: 'scaleX(0)',
                   background:
-                    'linear-gradient(90deg, var(--color-primary, #5B8FE0) 0%, #8B7CF6 100%)',
+                    'linear-gradient(90deg, var(--color-primary, #5B8FE0) 0%, var(--tg-accent-2, #8B7CF6) 100%)',
                 }}
               />
               <div
                 ref={progressOrbRef}
-                className="pointer-events-none absolute top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-500 shadow-[0_0_6px_rgba(99,102,241,0.85)]"
+                className="pointer-events-none absolute top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--tg-accent-strong,#5B8FE0)] shadow-[0_0_6px_rgba(var(--tg-accent-rgb, 99, 102, 241), 0.8)]"
                 style={{ left: '0%', opacity: 0 }}
               />
             </div>
@@ -874,7 +874,7 @@ export const GreetingClockHeader: React.FC<GreetingClockHeaderProps> = ({
                         onClick={() => handleSelectZone(preset.value)}
                         className={`flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-left transition ${
                           active
-                            ? 'bg-sky-50 text-[var(--color-primary,#3B6FD4)] ring-1 ring-sky-200/70'
+                            ? 'bg-[var(--tg-accent-soft,#EAF1FD)] text-[var(--color-primary,#3B6FD4)] ring-1 ring-[var(--tg-accent-border,#CADBFB)]'
                             : 'text-slate-700 hover:bg-slate-50'
                         }`}
                       >
@@ -925,7 +925,7 @@ export const GreetingClockHeader: React.FC<GreetingClockHeaderProps> = ({
             <div className="mt-2.5 space-y-2 border-t border-slate-200/70 pt-2.5">
               <div className="flex flex-wrap items-center gap-1.5">
                 {hijriDate && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50/90 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-indigo-200/70">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--tg-accent-soft,#EAF1FD)] px-2 py-0.5 text-[10px] font-semibold text-[var(--tg-accent-strong,#4A78D4)] ring-1 ring-[var(--tg-accent-border,#CADBFB)]">
                     {hijriDate}
                   </span>
                 )}
@@ -936,7 +936,7 @@ export const GreetingClockHeader: React.FC<GreetingClockHeaderProps> = ({
                   {parts.isWeekend ? 'Akhir pekan' : 'Hari efektif'}
                 </span>
                 
-                  <span className="inline-flex items-center gap-1 rounded-full bg-sky-50/90 px-2 py-0.5 text-[10px] font-semibold text-sky-700 ring-1 ring-sky-200/70">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--tg-accent-soft,#EAF1FD)] px-2 py-0.5 text-[10px] font-semibold text-[var(--tg-accent-strong,#4A78D4)] ring-1 ring-[var(--tg-accent-border,#CADBFB)]">
                     {taskSummary.active} tugas aktif
                     {taskSummary.dueToday > 0 ? ` · ${taskSummary.dueToday} hari ini` : ''}
                     {taskSummary.overdue > 0 ? ` · ${taskSummary.overdue} lewat` : ''}
@@ -958,7 +958,7 @@ export const GreetingClockHeader: React.FC<GreetingClockHeaderProps> = ({
                     className="h-full rounded-full"
                     style={{
                       background:
-                        'linear-gradient(90deg, var(--color-primary, #5B8FE0) 0%, #8B7CF6 100%)',
+                        'linear-gradient(90deg, var(--color-primary, #5B8FE0) 0%, var(--tg-accent-2, #8B7CF6) 100%)',
                     }}
                   />
                 </div>

@@ -5,6 +5,9 @@ import { ErrorBoundary } from './app/ErrorBoundary';
 import './styles/index.css';
 import './styles/motion.css';
 import './features/festive/festive.css';
+import './features/festive/festive-global-accent.css';
+import { initGlobalAccentSync } from './features/festive/globalAccentSync';
+initGlobalAccentSync();
 
 // Registrasi Service Worker PWA (mendukung subpath GitHub Pages)
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
