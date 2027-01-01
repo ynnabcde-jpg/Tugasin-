@@ -8,7 +8,7 @@ const AuthBridge = registerPlugin<TugasinAuthBridgePlugin>('TugasinAuthBridge');
 
 export function resolveGoogleWebClientId(): string {
   const envVal = (import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID as string | undefined) || '';
-  return envVal.trim();
+  return envVal.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
 }
 
 export async function signInWithNativeGoogle(): Promise<{ idToken: string }> {
