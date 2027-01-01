@@ -111,3 +111,55 @@ html[data-font-size='large'] { font-size: 17.5px; }
   max-width: 100%;
   min-width: 0;
 }
+
+/* tugasin-logo-fix:start */
+header img[src*="tugasin-logo-square.png"],
+nav img[src*="tugasin-logo-square.png"],
+aside img[src*="tugasin-logo-square.png"] {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  max-width: 42px !important;
+  max-height: 42px !important;
+  padding: 0 !important;
+  object-fit: cover !important;
+  border-radius: 10px !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+
+header :has(> img[src*="tugasin-logo-square.png"]:only-child),
+nav :has(> img[src*="tugasin-logo-square.png"]:only-child),
+aside :has(> img[src*="tugasin-logo-square.png"]:only-child) {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  max-width: 42px !important;
+  max-height: 42px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+header img[src*="tugasin-logo-square.png"] + span,
+header img[src*="tugasin-logo-square.png"] + div > span:first-child,
+aside img[src*="tugasin-logo-square.png"] + span,
+aside img[src*="tugasin-logo-square.png"] + div > span:first-child {
+  font-size: 1.375rem !important;
+  line-height: 1.1 !important;
+}
+
+header :has(> img[src*="tugasin-logo-square.png"]:only-child) + span,
+header :has(> img[src*="tugasin-logo-square.png"]:only-child) + div > span:first-child,
+aside :has(> img[src*="tugasin-logo-square.png"]:only-child) + span,
+aside :has(> img[src*="tugasin-logo-square.png"]:only-child) + div > span:first-child {
+  font-size: 1.375rem !important;
+  line-height: 1.1 !important;
+}
+/* tugasin-logo-fix:end */
